@@ -25,6 +25,8 @@
 
             <header
                     class="lg:hidden"
+                    x-trap.inert.noscroll="navIsOpen"
+                    @resize.window="navIsOpen = navIsOpen && window.innerWidth < 1024"
                     @keydown.window.escape="navIsOpen = false"
                     @click.away="navIsOpen = false"
             >
@@ -141,7 +143,7 @@
                     <nav
                             x-show="navIsOpen"
                             x-cloak
-                            class="absolute w-full transform origin-top shadow-sm z-10"
+                            class="absolute w-full max-h-[calc(100dvh-7.5rem)] overflow-y-auto overscroll-contain transform origin-top shadow-sm z-10"
                             x-transition:enter="duration-150 ease-out"
                             x-transition:enter-start="opacity-0 -translate-y-8 scale-75"
                             x-transition:enter-end="opacity-100 scale-100"
