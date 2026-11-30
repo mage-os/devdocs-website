@@ -94,6 +94,12 @@ class DocsController extends Controller
         $contributorsData = $contributors ? explode(',', $contributors) : [];
 
         if (is_null($content)) {
+            $redirect = $this->docs->getRedirect($version, $sectionPage);
+
+            if (! is_null($redirect)) {
+                return redirect('docs/'.$version.'/'.$redirect, 301);
+            }
+
             $otherVersions = $this->docs->versionsContainingPage($page);
 
             return response()->view('docs', [
