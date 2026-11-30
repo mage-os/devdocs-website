@@ -37,6 +37,7 @@
                             <img class="hidden ml-6 sm:max-h-10 sm:block" src="/img/Mage-OSLogoType.svg" alt="Mage-OS">
                         </a>
                         <div class="flex-1 flex items-center justify-end">
+                            @isset($edit_link)
                             <a href="{!! $edit_link !!}" target="_blank" title="edit this site">
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                      data-name="Layer 1"
@@ -63,6 +64,7 @@
                                     <line class="cls-2" x1="27.49" y1="74.49" x2="64.48" y2="74.49"/>
                                 </svg>
                             </a>
+                            @endisset
                             <button id="header__sun"
                                     onclick="toSystemMode()"
                                     title="Switch to system theme"
@@ -162,6 +164,7 @@
                 <div class="max-w-screen-lg px-8 sm:px-16 lg:px-24">
                     <div class="flex flex-col items-end border-b border-gray-200 py-1 transition-colors dark:border-gray-700 lg:mt-8 lg:flex-row-reverse">
                         <div class="hidden lg:flex items-center justify-center ml-8">
+                            @isset($edit_link)
                             <a href="{!! $edit_link !!}" target="_blank" title="edit this site">
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                      data-name="Layer 1"
@@ -188,6 +191,7 @@
                                     <line class="cls-2" x1="27.49" y1="74.49" x2="64.48" y2="74.49"/>
                                 </svg>
                             </a>
+                            @endisset
                             <button id="header__sun"
                                     onclick="toSystemMode()"
                                     title="Switch to system theme"

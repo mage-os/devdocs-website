@@ -85,8 +85,8 @@ class DocsController extends Controller
 
         $sectionPage = $page ?: 'installation-guide';
         $docPage = $this->docs->get($version, $sectionPage);
-        $content = $docPage['content'];
-        $pageCustomData = $docPage['frontendMatter'];
+        $content = $docPage['content'] ?? null;
+        $pageCustomData = $docPage['frontendMatter'] ?? [];
         $metaDescription = $pageCustomData['description'] ?? self::DEFAULT_META_DESCRIPTION;
         $metaKeywords = $pageCustomData['keywords'] ?? self::DEFAULT_META_KEYWORDS;
         $communityNote = $pageCustomData['communityNote'] ?? true;
@@ -107,6 +107,11 @@ class DocsController extends Controller
                 'versions' => Documentation::getDocVersions(),
                 'currentSection' => $otherVersions->isEmpty() ? '' : '/'.$page,
                 'canonical' => null,
+                'metaTitle' => 'Page not found',
+                'metaDescription' => self::DEFAULT_META_DESCRIPTION,
+                'metaKeywords' => self::DEFAULT_META_KEYWORDS,
+                'communityNote' => false,
+                'contributors' => [],
             ], 404);
         }
 
