@@ -235,7 +235,7 @@ class Documentation
     public function versionsContainingPage($page)
     {
         return collect(static::getDocVersions())
-            ->filter(function ($version) use ($page) {
+            ->filter(function ($title, $version) use ($page) {
                 return $this->sectionExists($version, $page);
             });
     }
