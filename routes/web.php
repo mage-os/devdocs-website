@@ -2,12 +2,17 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DocsController;
+use App\Http\Controllers\LlmsController;
 
 if (! defined('DEFAULT_VERSION')) {
     define('DEFAULT_VERSION', 'main');
 }
 
 Route::get('/', [DocsController::class, 'showRootPage']);
+
+Route::get('llms.txt', [LlmsController::class, 'index']);
+Route::get('llms-full.txt', [LlmsController::class, 'full']);
+Route::get('docs/{version}/{page}.md', [LlmsController::class, 'markdown'])->where('page', '[\w-]+');
 
 Route::get('docs/{version}/index.json', [DocsController::class, 'index']);
 Route::get('docs/{version}/{page?}', [DocsController::class, 'show'])->name('docs.version');
