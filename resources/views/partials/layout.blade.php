@@ -84,6 +84,33 @@
     var version = '{{ isset($currentVersion) ? $currentVersion : DEFAULT_VERSION }}';
 </script>
 
+<script>
+    // Pages link to sections the way GitHub renders them (#section), but the headings here have a "content-" prefix.
+    (function () {
+        function scrollToSection() {
+            var id;
+            try {
+                id = decodeURIComponent(window.location.hash.slice(1));
+            } catch (e) {
+                return;
+            }
+
+            if (id === '' || document.getElementById(id)) {
+                return;
+            }
+
+            var target = document.getElementById('content-' + id);
+
+            if (target) {
+                target.scrollIntoView();
+            }
+        }
+
+        window.addEventListener('load', scrollToSection);
+        window.addEventListener('hashchange', scrollToSection);
+    })();
+</script>
+
 <div class="fixed">
     <input type="text">
 </div>
