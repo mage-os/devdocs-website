@@ -7,6 +7,14 @@
         @apply relative block invisible -top-[45px] sm:-top-[30px];
     }
 
+    .table-wrapper {
+        @apply overflow-x-auto mb-4;
+
+        table {
+            @apply mb-0;
+        }
+    }
+
     table {
         @apply border-collapse w-full text-base mb-4 text-base;
 
