@@ -139,7 +139,7 @@
     */
 
     ol {
-        @apply leading-4 ml-4 list-decimal;
+        @apply leading-7 ml-4 list-decimal;
     }
 
     span {

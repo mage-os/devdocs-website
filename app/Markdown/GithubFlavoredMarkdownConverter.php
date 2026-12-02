@@ -47,6 +47,13 @@ class GithubFlavoredMarkdownConverter extends MarkdownConverter
             'normalize' => 'relative',
             'placeholder' => '[TOC]',
         ];
+        $config['table'] = [
+            'wrap' => [
+                'enabled' => true,
+                'tag' => 'div',
+                'attributes' => ['class' => 'table-wrapper'],
+            ],
+        ];
 
         $environment = new Environment($config);
         $environment->addExtension(new CommonMarkCoreExtension());
