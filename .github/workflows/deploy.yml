@@ -12,6 +12,20 @@ concurrency:
   group: deploy
   cancel-in-progress: false
 
+# Layout on the server, below /var/www/share/devdocs.mage-os.org:
+#
+#   releases/<time>-<commit>/   one folder per deploy; the newest three are kept
+#   current -> releases/…       the release that is live
+#   htdocs  -> current/public   the web server's document root
+#   shared/.env                 linked into every release
+#   shared/storage/             logs, sessions, caches; linked into every release
+#   shared/docs/main/           the devdocs checkout, linked to resources/docs/main;
+#                               the devdocs repository's deploy pulls it
+#
+# A release goes live only after it answered a few requests correctly, and the switch is
+# a symlink rename. To roll back, point `current` at the previous release:
+#   ln -sfn releases/<previous> current.next && mv -T current.next current
+
 jobs:
   build:
     name: "✏️ - Build and Deploy Website"
@@ -31,7 +45,7 @@ jobs:
       - name: "🐘 - Install PHP dependencies"
         run: |
           cd devdocs
-          composer install --no-progress --prefer-dist --optimize-autoloader
+          composer install --no-dev --no-progress --prefer-dist --optimize-autoloader
 
       - name: "🤡 - Setup Node.js"
         uses: actions/setup-node@v4
@@ -44,11 +58,11 @@ jobs:
           npm install
           npm run build
 
-      - name: "📦 - Add Docs to Website"
+      - name: "📦 - Package the release"
         run: |
-          cd devdocs
-          chmod +x ./bin/checkout_latest_docs.sh
-          ./bin/checkout_latest_docs.sh
+          tar -czf release.tar.gz -C devdocs \
+            --exclude=./.git --exclude=./node_modules --exclude=./storage --exclude=./resources/docs --exclude=./.env \
+            .
 
       # The organization's Actions allowlist doesn't include appleboy/scp-action
       # and appleboy/ssh-action, so the deploy uses the runner's own ssh.
@@ -70,20 +84,56 @@ jobs:
             StrictHostKeyChecking accept-new
           EOF
 
-      - name: "📦 - Deploy Website"
+      - name: "📦 - Upload the release"
         run: |
-          tar -czf devdocs.tar.gz devdocs/*
-          ssh deploy 'tar -xzf - -C /var/www/share/devdocs.mage-os.org/' < devdocs.tar.gz
+          release="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          echo "RELEASE=$release" >> "$GITHUB_ENV"
+          ssh deploy "mkdir -p /var/www/share/devdocs.mage-os.org/releases/$release && tar -xzf - -C /var/www/share/devdocs.mage-os.org/releases/$release" < release.tar.gz
 
-      - name: "🛸 - Extract and setup on server"
+      - name: "🛸 - Set up, check and switch"
         run: |
-          ssh deploy 'bash -se' <<'EOF'
-          cd /var/www/share/devdocs.mage-os.org/
-          rm -Rf htdocs
-          cp shared/.env devdocs/.env
-          ln -s devdocs/public htdocs
-          cd devdocs
-          composer install --no-dev
-          php artisan optimize
-          php artisan sitemap:generate
+          ssh deploy "bash -se -- $RELEASE" <<'EOF'
+          base=/var/www/share/devdocs.mage-os.org
+          release="$base/releases/$1"
+          cd "$release"
+          # A release that fails before the switch is removed again.
+          trap 'cd "$base" && rm -rf "$release"' ERR
+
+          ln -s "$base/shared/.env" .env
+          ln -s "$base/shared/storage" storage
+          mkdir -p resources/docs
+          ln -s "$base/shared/docs/main" resources/docs/main
+
+          # PHP-FPM runs this site on PHP 8.1, so the CLI uses the same version.
+          php8.1 /usr/local/bin/composer install --no-dev --no-interaction --no-progress --optimize-autoloader
+          php8.1 artisan optimize
+          php8.1 artisan sitemap:generate
+
+          # Don't switch unless the release answers like the live site.
+          php8.1 -r '
+              require "vendor/autoload.php";
+              $app = require "bootstrap/app.php";
+              $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+              $expected = ["/" => 302, "/docs/main" => 200, "/docs/main/plugins" => 200, "/docs/main/this-page-does-not-exist" => 404, "/llms.txt" => 200];
+              foreach ($expected as $uri => $status) {
+                  $actual = $kernel->handle(Illuminate\Http\Request::create($uri))->getStatusCode();
+                  echo "$uri: $actual\n";
+                  if ($actual !== $status) {
+                      fwrite(STDERR, "Expected $status for $uri, the release stays offline.\n");
+                      exit(1);
+                  }
+              }
+          '
+
+          cd "$base"
+          ln -sfn "releases/$1" current.next && mv -T current.next current
+          trap - ERR
+          if [ "$(readlink htdocs)" != "current/public" ]; then
+              ln -sfn current/public htdocs.next && mv -T htdocs.next htdocs
+          fi
+          echo "Live: $(readlink current)"
+
+          # Keep the newest three releases. The previous ones stay on disk because PHP's
+          # realpath cache can serve them for up to two minutes after a switch.
+          ls -1d releases/*/ | sort | head -n -3 | xargs -r rm -rf
           EOF
