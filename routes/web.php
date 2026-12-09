@@ -3,10 +3,6 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DocsController;
 
-if (! defined('DEFAULT_VERSION')) {
-    define('DEFAULT_VERSION', 'main');
-}
-
 Route::get('/', [DocsController::class, 'showRootPage']);
 
 Route::get('docs/{version}/index.json', [DocsController::class, 'index']);
