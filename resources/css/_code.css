@@ -3,7 +3,7 @@ code {
 }
 
 :not(pre) > code {
-    @apply bg-gray-100 text-red-600 inline-block rounded-md text-sm text-left py-0.5 px-1.5 mx-0.5 break-normal max-w-full hyphens-none overflow-x-auto align-middle whitespace-pre dark:bg-dark-600 dark:text-red-600;
+    @apply bg-gray-100 text-red-600 rounded-md text-sm py-0.5 px-1.5 mx-0.5 break-words hyphens-none whitespace-pre-wrap box-decoration-clone dark:bg-dark-600 dark:text-red-600;
 }
 
 .code-block-wrapper .copyBtn {
