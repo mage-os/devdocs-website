@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Documentation;
-use Illuminate\Support\Str;
+use App\FaqStructuredData;
 use Symfony\Component\DomCrawler\Crawler;
 
 class DocsController extends Controller
@@ -49,18 +49,8 @@ class DocsController extends Controller
      */
     public function index($version, Documentation $docs)
     {
-        $major = Str::before($version, '.');
-
-        if (Str::before(array_values(Documentation::getDocVersions())[1], '.') + 1 === (int) $major) {
-            $version = $major = 'main';
-        }
-
         if (! $this->isVersion($version)) {
             return redirect('docs/'.DEFAULT_VERSION.'/index.json', 301);
-        }
-
-        if ($major !== 'main' && $major < 9) {
-            return [];
         }
 
         return response()->json($docs->indexArray($version));
@@ -151,6 +141,7 @@ class DocsController extends Controller
             'metaKeywords' => $metaKeywords,
             'communityNote' => $communityNote,
             'contributors' => $contributorsData,
+            'faq' => FaqStructuredData::fromHtml($content),
         ]);
     }
 

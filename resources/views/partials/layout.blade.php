@@ -29,6 +29,10 @@
     <meta property="twitter:description" content="{{ $metaDescription }}">
     <meta property="twitter:image" content="https://mage-os.org/wp-content/uploads/2023/05/page-icon.png">
 
+    @if (! empty($faq))
+    <script type="application/ld+json">{!! json_encode($faq, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+    @endif
+
     <!-- Favicon -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/favicon-32x32.png">

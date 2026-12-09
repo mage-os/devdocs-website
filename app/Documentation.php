@@ -4,6 +4,7 @@ namespace App;
 
 use Illuminate\Support\Str;
 use Illuminate\Filesystem\Filesystem;
+use League\CommonMark\Normalizer\SlugNormalizer;
 use App\Markdown\GithubFlavoredMarkdownConverter;
 use Carbon\CarbonInterval;
 use Illuminate\Contracts\Cache\Repository as Cache;
@@ -122,22 +123,27 @@ class Documentation
             }
 
             return [
-                'pages' => collect(explode(PHP_EOL, $this->replaceLinks($version, $this->files->get($path))))
-                    ->filter(fn ($line) => Str::contains($line, '/docs/{{version}}/'))
-                    ->map(fn ($line) => resource_path(Str::of($line)->afterLast('(/')->before(')')->replace('{{version}}', $version)->append('.md')))
-                    ->filter(fn ($path) => $this->files->exists($path))
-                    ->mapWithKeys(function ($path) {
-                        $contents = $this->files->get($path);
+                'pages' => collect(explode(PHP_EOL, $this->files->get($path)))
+                    ->map(fn ($line) => preg_match('#/docs/\{\{version\}\}/([\w-]+)#', $line, $match) ? $match[1] : null)
+                    ->filter()
+                    ->unique()
+                    ->filter(fn ($page) => $this->sectionExists($version, $page))
+                    ->mapWithKeys(function ($page) use ($version) {
+                        $contents = $this->files->get(base_path('resources/docs/'.$version.'/'.$page.'.md'));
+                        // Headings inside code blocks are not headings.
+                        $markdown = preg_replace('/^(`{3,}|~{3,}).*?^\1\s*$/ms', '', $contents);
+                        $slugs = new SlugNormalizer();
 
-                        preg_match('/\# (?<title>[^\\n]+)/', $contents, $page);
-                        preg_match_all('/<a name="(?<fragments>[^"]+)"><\\/a>\n#+ (?<titles>[^\\n]+)/', $contents, $section);
+                        preg_match('/^# (?<title>.+)$/m', $markdown, $title);
+                        preg_match_all('/^#{2,3} (?<titles>.+)$/m', $markdown, $sections);
 
                         return [
-                            (string) Str::of($path)->afterLast('/')->before('.md') => [
-                                'title' => $page['title'],
-                                'sections' => collect($section['fragments'])
-                                    ->combine($section['titles'])
-                                    ->map(fn ($title) => ['title' => $title])
+                            $page => [
+                                'title' => trim($title['title'] ?? $page),
+                                'url' => url('docs/'.$version.'/'.$page),
+                                'sections' => collect($sections['titles'])
+                                    ->map(fn ($heading) => trim(preg_replace('/\[([^\]]*)\]\([^)]*\)|[`*]/', '$1', $heading)))
+                                    ->mapWithKeys(fn ($heading) => ['content-'.$slugs->normalize($heading) => ['title' => $heading]]),
                             ],
                         ];
                     }),
