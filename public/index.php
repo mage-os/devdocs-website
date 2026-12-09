@@ -9,8 +9,27 @@
 
 define('LARAVEL_START', microtime(true));
 
-if (file_exists(__DIR__.'/../storage/framework/maintenance.php')) {
-    require __DIR__.'/../storage/framework/maintenance.php';
+/*
+|--------------------------------------------------------------------------
+| Find The Live Release
+|--------------------------------------------------------------------------
+|
+| A deploy switches the document root to a new release folder. OPcache keeps
+| this file compiled from the release it saw first, and checks that release's
+| copy for changes, so __DIR__ can still point at an old release. Resolve the
+| folder the document root points at now instead (PHP caches it for at most
+| realpath_cache_ttl, 120 seconds).
+|
+*/
+
+$root = dirname(realpath(dirname($_SERVER['SCRIPT_FILENAME'] ?? __FILE__)) ?: __DIR__);
+
+if (! is_file($root.'/vendor/autoload.php') || ! is_file($root.'/bootstrap/app.php')) {
+    $root = dirname(__DIR__);
+}
+
+if (file_exists($root.'/storage/framework/maintenance.php')) {
+    require $root.'/storage/framework/maintenance.php';
 }
 
 /*
@@ -25,7 +44,7 @@ if (file_exists(__DIR__.'/../storage/framework/maintenance.php')) {
 |
 */
 
-require __DIR__.'/../vendor/autoload.php';
+require $root.'/vendor/autoload.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -39,7 +58,7 @@ require __DIR__.'/../vendor/autoload.php';
 |
 */
 
-$app = require_once __DIR__.'/../bootstrap/app.php';
+$app = require_once $root.'/bootstrap/app.php';
 
 /*
 |--------------------------------------------------------------------------
