@@ -5,6 +5,13 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 jobs:
   build:
     name: "✏️ - Build and Deploy Website"
@@ -12,7 +19,7 @@ jobs:
 
     steps:
       - name: "⚙️ - Checkout Website Repo"
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           path: 'devdocs'
 
@@ -27,7 +34,7 @@ jobs:
           composer install --no-progress --prefer-dist --optimize-autoloader
 
       - name: "🤡 - Setup Node.js"
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: '19'
 
@@ -43,27 +50,40 @@ jobs:
           chmod +x ./bin/checkout_latest_docs.sh
           ./bin/checkout_latest_docs.sh
 
+      # The organization's Actions allowlist doesn't include appleboy/scp-action
+      # and appleboy/ssh-action, so the deploy uses the runner's own ssh.
+      - name: "🔑 - Set up SSH"
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          HOST: ${{ secrets.HOST }}
+          USERNAME: ${{ secrets.USERNAME }}
+        run: |
+          install -d -m 700 ~/.ssh
+          install -m 600 /dev/null ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          cat > ~/.ssh/config <<EOF
+          Host deploy
+            HostName $HOST
+            User $USERNAME
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking accept-new
+          EOF
+
       - name: "📦 - Deploy Website"
-        uses: appleboy/scp-action@master
-        with:
-          host: ${{ secrets.HOST }}
-          username: ${{ secrets.USERNAME }}
-          key: ${{ secrets.SSH_KEY }}
-          source: "devdocs/*"
-          target: "/var/www/share/devdocs.mage-os.org/"
+        run: |
+          tar -czf devdocs.tar.gz devdocs/*
+          ssh deploy 'tar -xzf - -C /var/www/share/devdocs.mage-os.org/' < devdocs.tar.gz
 
       - name: "🛸 - Extract and setup on server"
-        uses: appleboy/ssh-action@master
-        with:
-          host: ${{ secrets.HOST }}
-          username: ${{ secrets.USERNAME }}
-          key: ${{ secrets.SSH_KEY }}
-          script: | 
-            cd /var/www/share/devdocs.mage-os.org/
-            rm -Rf htdocs
-            cp shared/.env devdocs/.env
-            ln -s devdocs/public htdocs
-            cd devdocs
-            composer install --no-dev
-            php artisan optimize
-            php artisan sitemap:generate
+        run: |
+          ssh deploy 'bash -se' <<'EOF'
+          cd /var/www/share/devdocs.mage-os.org/
+          rm -Rf htdocs
+          cp shared/.env devdocs/.env
+          ln -s devdocs/public htdocs
+          cd devdocs
+          composer install --no-dev
+          php artisan optimize
+          php artisan sitemap:generate
+          EOF
