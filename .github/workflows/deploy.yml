@@ -114,7 +114,7 @@ jobs:
               require "vendor/autoload.php";
               $app = require "bootstrap/app.php";
               $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
-              $expected = ["/" => 302, "/docs/main" => 200, "/docs/main/plugins" => 200, "/docs/main/this-page-does-not-exist" => 404, "/llms.txt" => 200];
+              $expected = ["/" => 302, "/docs/main" => 200, "/docs/main/plugins" => 200, "/docs/main/this-page-does-not-exist" => 404, "/llms.txt" => 200, "/docs/main/index.json" => 200];
               foreach ($expected as $uri => $status) {
                   $actual = $kernel->handle(Illuminate\Http\Request::create($uri))->getStatusCode();
                   echo "$uri: $actual\n";
