@@ -172,6 +172,61 @@ class Documentation
     }
 
     /**
+     * Get the page that replaces a removed or renamed page.
+     *
+     * A chain of redirects is followed until it reaches a page that exists.
+     *
+     * @param  string  $version
+     * @param  string  $page
+     * @return string|null
+     */
+    public function getRedirect($version, $page)
+    {
+        $redirects = $this->getRedirects($version);
+        $followed = [];
+
+        while (isset($redirects[$page]) && ! isset($followed[$page])) {
+            $followed[$page] = true;
+            $page = $redirects[$page];
+
+            if ($this->sectionExists($version, $page)) {
+                return $page;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Get the redirects of a version, as old page => new page.
+     *
+     * The docs repository lists its removed and renamed pages in redirects.yml,
+     * one "old-page: new-page" per line. The file is read line by line, so that
+     * a mistake in one line never disables the other redirects.
+     *
+     * @param  string  $version
+     * @return array
+     */
+    protected function getRedirects($version)
+    {
+        $path = base_path('resources/docs/'.$version.'/redirects.yml');
+
+        if (! $this->files->exists($path)) {
+            return [];
+        }
+
+        $redirects = [];
+
+        foreach (preg_split('/\R/', $this->files->get($path)) as $line) {
+            if (preg_match('/^([\w-]+):\s+([\w-]+)\s*$/', $line, $pages)) {
+                $redirects[$pages[1]] = $pages[2];
+            }
+        }
+
+        return $redirects;
+    }
+
+    /**
      * Determine which versions a page exists in.
      *
      * @param  string  $page
@@ -180,7 +235,7 @@ class Documentation
     public function versionsContainingPage($page)
     {
         return collect(static::getDocVersions())
-            ->filter(function ($version) use ($page) {
+            ->filter(function ($title, $version) use ($page) {
                 return $this->sectionExists($version, $page);
             });
     }
