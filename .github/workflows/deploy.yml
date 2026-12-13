@@ -114,12 +114,32 @@ jobs:
               require "vendor/autoload.php";
               $app = require "bootstrap/app.php";
               $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
-              $expected = ["/" => 302, "/docs/main" => 200, "/docs/main/plugins" => 200, "/docs/main/this-page-does-not-exist" => 404, "/llms.txt" => 200, "/docs/main/index.json" => 200];
+              // These requests warm caches containing absolute links shared with PHP-FPM.
+              $origin = "https://devdocs.mage-os.org";
+              $expected = [
+                  "/" => 302,
+                  "/docs/main" => 200,
+                  "/docs/main/plugins" => 200,
+                  "/docs/main/this-page-does-not-exist" => 404,
+                  "/llms.txt" => 200,
+                  "/docs/main/index.json" => 200,
+                  "/.well-known/api-catalog" => 200,
+                  "/.well-known/ai-catalog.json" => 200,
+                  "/.well-known/mcp/server-card.json" => 200,
+                  "/.well-known/agent-skills/index.json" => 200,
+                  "/.well-known/search?q=installation" => 200,
+              ];
               foreach ($expected as $uri => $status) {
-                  $actual = $kernel->handle(Illuminate\Http\Request::create($uri))->getStatusCode();
+                  $response = $kernel->handle(Illuminate\Http\Request::create($origin.$uri));
+                  $actual = $response->getStatusCode();
                   echo "$uri: $actual\n";
                   if ($actual !== $status) {
                       fwrite(STDERR, "Expected $status for $uri, the release stays offline.\n");
+                      exit(1);
+                  }
+                  if (str_starts_with($uri, "/.well-known/search?") &&
+                      !str_contains($response->getContent(), $origin."/docs/main/installation-guide.md")) {
+                      fwrite(STDERR, "Search did not return the public installation guide URL.\n");
                       exit(1);
                   }
               }

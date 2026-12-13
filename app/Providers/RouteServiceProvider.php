@@ -32,6 +32,9 @@ class RouteServiceProvider extends ServiceProvider
     public function map()
     {
         $this->mapWebRoutes();
+
+        // Public discovery and read-only tools have no browser session.
+        Route::middleware('api')->group(base_path('routes/agents.php'));
     }
 
     /**

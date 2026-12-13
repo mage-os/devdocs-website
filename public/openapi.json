@@ -1,0 +1,102 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Mage-OS developer documentation",
+        "version": "1.0.0",
+        "description": "Find and read the published Mage-OS developer guides without authentication."
+    },
+    "servers": [{ "url": "/" }],
+    "paths": {
+        "/.well-known/search": {
+            "get": {
+                "operationId": "searchGuides",
+                "summary": "Find up to six guides by title, slug and section heading",
+                "parameters": [{
+                    "name": "q",
+                    "in": "query",
+                    "required": true,
+                    "description": "One or more keywords containing at least one letter or number.",
+                    "example": "encryption key",
+                    "schema": { "type": "string", "minLength": 1, "maxLength": 120 }
+                }],
+                "responses": {
+                    "200": {
+                        "description": "Links to matching guides and their Markdown sources, or a hint if nothing matches.",
+                        "content": { "text/markdown": { "schema": { "type": "string" } } }
+                    },
+                    "400": { "description": "Missing or invalid keywords." },
+                    "429": { "description": "Too many requests. Wait for the Retry-After interval." }
+                }
+            }
+        },
+        "/docs/main/index.json": {
+            "get": {
+                "operationId": "listGuides",
+                "summary": "List published guide slugs, titles, URLs and headings",
+                "responses": {
+                    "200": {
+                        "description": "Navigation index keyed by guide slug.",
+                        "content": { "application/json": { "schema": {
+                            "type": "object",
+                            "properties": {
+                                "pages": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "object",
+                                        "properties": {
+                                            "title": { "type": "string" },
+                                            "url": { "type": "string", "format": "uri" },
+                                            "sections": { "type": ["object", "array"] }
+                                        }
+                                    }
+                                }
+                            }
+                        } } }
+                    }
+                }
+            }
+        },
+        "/docs/main/{page}.md": {
+            "get": {
+                "operationId": "readGuide",
+                "summary": "Read one guide as Markdown with absolute documentation links",
+                "parameters": [{
+                    "name": "page",
+                    "in": "path",
+                    "required": true,
+                    "example": "installation-guide",
+                    "schema": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$" }
+                }],
+                "responses": {
+                    "200": {
+                        "description": "Guide source without front matter.",
+                        "content": { "text/markdown": { "schema": { "type": "string" } } }
+                    },
+                    "404": { "description": "Unknown guide." }
+                }
+            }
+        },
+        "/llms.txt": {
+            "get": {
+                "operationId": "listTopics",
+                "summary": "List topics with summaries and Markdown links",
+                "responses": { "200": { "$ref": "#/components/responses/Text" } }
+            }
+        },
+        "/llms-full.txt": {
+            "get": {
+                "operationId": "readAllGuides",
+                "summary": "Read the entire documentation in one large file",
+                "responses": { "200": { "$ref": "#/components/responses/Text" } }
+            }
+        }
+    },
+    "components": {
+        "responses": {
+            "Text": {
+                "description": "Plain-text documentation in Markdown format.",
+                "content": { "text/plain": { "schema": { "type": "string" } } }
+            }
+        }
+    }
+}

@@ -78,3 +78,43 @@ node --test tests/graphql-reference.test.mjs
 Review the diff in `public/graphql/schema.json` for site-specific data and check a query, a mutation
 and a linked input type in `/graphql/index.html`. The snapshot has one line per type to keep changes
 local to the affected types. Publish the website before linking new operations from the docs.
+
+### Agent discovery
+
+The `Link` header on each guide points to its Markdown source, `/llms.txt` and
+`/.well-known/api-catalog`. The catalog links to `/openapi.json` and the MCP server card.
+The [documentation skill](resources/skills/mage-os-docs/SKILL.md) explains how to find and cite a
+guide. The skills index computes its SHA-256 digest from the published file.
+
+`GET /.well-known/search?q=encryption%20key` searches the cached navigation index. The same
+read-only tool, `search_mage_os_docs`, is available over Streamable HTTP at `/mcp` and through
+WebMCP in supporting browsers. Search accepts up to 120 characters and returns at most six guides.
+The discovery routes share the site's API limit of 60 requests per minute per IP.
+
+With the docs checked out and the site running, set `DEVDOCS_URL` to its origin and run the
+HTTP tests with Node.js 22 or later. Without this variable the HTTP tests are skipped.
+
+```bash
+DEVDOCS_URL=http://localhost:8000 node --test tests/*.test.mjs
+```
+
+#### Production rollout
+
+1. Set `APP_URL` to `https://devdocs.mage-os.org`. Deploy the site and confirm that the proxy
+   forwards `/.well-known/*`, `POST /mcp` and the MCP headers. Preserve `Link` and `Vary: Accept`,
+   keep HTML and Markdown separate in caches, and check that the edge serves the repository's
+   `robots.txt` signals for search, AI answers and training.
+2. Verify `tools/list` and `tools/call` with a Streamable HTTP client. In a WebMCP-enabled browser,
+   run `search_mage_os_docs` with `{"query":"re-encrypt and verify"}` and follow the section link.
+3. Once the service is live, have the `mage-os.org` DNS maintainers publish the
+   [DNS-AID](https://isitagentready.com/.well-known/agent-skills/dns-aid/SKILL.md) record below.
+   The record and DNSSEC chain are managed outside this repository. Confirm that a validating
+   resolver returns the SVCB answer with the authenticated data (`AD`) flag.
+
+   ```dns
+   _mcp._agents.devdocs.mage-os.org. 3600 IN SVCB 1 devdocs.mage-os.org. mandatory=alpn,port alpn="h2,h3" port=443
+   ```
+
+4. Repeat the HTTP tests against production. Run [Is Your Site Agent-Ready?](https://isitagentready.com/)
+   with `http://devdocs.mage-os.org/` and the default checks. Record the dated result on
+   [issue #80](https://github.com/mage-os/devdocs-website/issues/80).

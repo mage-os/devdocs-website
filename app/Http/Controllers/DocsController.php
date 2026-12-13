@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Documentation;
+use App\DocsSearch;
 use App\FaqStructuredData;
+use App\LlmsDocs;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\AcceptHeader;
 
 class DocsController extends Controller
 {
@@ -23,9 +26,10 @@ class DocsController extends Controller
      * Create a new controller instance.
      *
      * @param  \App\Documentation  $docs
+     * @param  \App\LlmsDocs  $llms
      * @return void
      */
-    public function __construct(Documentation $docs)
+    public function __construct(Documentation $docs, private LlmsDocs $llms)
     {
         $this->docs = $docs;
     }
@@ -37,7 +41,7 @@ class DocsController extends Controller
      */
     public function showRootPage()
     {
-        return redirect('docs/'.DEFAULT_VERSION);
+        return redirect('docs/'.DEFAULT_VERSION)->header('Link', AgentController::CATALOG_LINK);
     }
 
     /**
@@ -61,7 +65,7 @@ class DocsController extends Controller
      *
      * @param  string  $version
      * @param  string|null  $page
-     * @return \Illuminate\Http\RedirectResponse|\Illuminate\View\View
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\Response
      */
     public function show($version, $page = null)
     {
@@ -74,6 +78,24 @@ class DocsController extends Controller
         }
 
         $sectionPage = $page ?: 'installation-guide';
+        $headers = [
+            'Vary' => 'Accept',
+            'Link' => implode(', ', [
+                AgentController::CATALOG_LINK,
+                '</llms.txt>; rel="index"; type="text/plain"',
+                '</docs/'.$version.'/'.rawurlencode($sectionPage).'.md>; rel="alternate"; type="text/markdown"',
+            ]),
+        ];
+
+        $accept = AcceptHeader::fromString(request()->header('Accept'));
+        if ($accept->has('text/markdown') && $accept->get('text/markdown')->getQuality() > 0
+            && request()->prefers(['text/html', 'text/markdown']) === 'text/markdown') {
+            $source = $this->llms->source($version, $sectionPage);
+            if ($source !== null) {
+                return response($source, 200, $headers + ['Content-Type' => 'text/markdown; charset=UTF-8']);
+            }
+        }
+
         $docPage = $this->docs->get($version, $sectionPage);
         $content = $docPage['content'] ?? null;
         $pageCustomData = $docPage['frontendMatter'] ?? [];
@@ -127,7 +149,7 @@ class DocsController extends Controller
             $canonical = 'docs/'.DEFAULT_VERSION.'/'.$sectionPage;
         }
 
-        return view('docs', [
+        return response()->view('docs', [
             'title' => count($title) ? $title->text() : self::DEFAULT_META_TITLE,
             'index' => $this->docs->getIndex($version),
             'content' => $content,
@@ -142,7 +164,8 @@ class DocsController extends Controller
             'communityNote' => $communityNote,
             'contributors' => $contributorsData,
             'faq' => FaqStructuredData::fromHtml($content),
-        ]);
+            'searchTool' => DocsSearch::tool(),
+        ], 200, $headers);
     }
 
     /**

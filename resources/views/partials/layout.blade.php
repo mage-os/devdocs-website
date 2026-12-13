@@ -15,6 +15,10 @@
     <meta name="description" content="{{ $metaDescription }}">
     <meta name="keywords" content="{{ $metaKeywords }}">
 
+    @isset($searchTool)
+        @include('partials.agent-discovery')
+    @endisset
+
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ $canonical ? url($canonical) : 'https://mage-os.org/' }}">
