@@ -1,0 +1,119 @@
+:root {
+    color-scheme: light;
+    --ink: #1c2736;
+    --muted: #526276;
+    --accent: #aa420d;
+    --line: #dde3ea;
+    --paper: #fff;
+    --wash: #f7f9fc;
+    --selected: #ffebd9;
+    --code: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font: 1rem/1.6 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+}
+a { color: var(--accent); text-underline-offset: .18em; }
+a:hover { text-decoration: underline; }
+a:focus-visible, input:focus-visible { outline: 3px solid #1976c9; outline-offset: -2px; }
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 clamp(1rem, 4vw, 4rem);
+    height: 4.5rem;
+    border-bottom: 1px solid var(--line);
+}
+header a { text-decoration: none; font-weight: 600; }
+.brand { display: flex; align-items: center; gap: .75rem; color: var(--ink); font-size: 1.15rem; }
+.workspace { display: grid; grid-template-columns: minmax(20rem, 26%) 1fr; }
+aside {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: calc(100dvh - 4.5rem);
+    background: var(--wash);
+    border-right: 1px solid var(--line);
+}
+.tools { padding: 1.75rem 1.5rem 0; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 1.35rem; letter-spacing: -.025em; }
+#version, #matches { font-size: .85rem; color: var(--muted); }
+label { display: block; margin: 1.5rem 0 .4rem; font-size: .87rem; font-weight: 600; }
+input {
+    width: 100%;
+    font: inherit;
+    border: 1px solid #8a96a5;
+    background: var(--paper);
+    border-radius: .45rem;
+    padding: .5rem .75rem;
+    color: inherit;
+}
+#matches { padding: .5rem 0 .75rem; }
+nav { overflow-y: auto; padding: 0 .75rem 2rem; border-top: 1px solid var(--line); }
+nav h2, .kind {
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+}
+nav h2 { position: sticky; top: 0; padding: .8rem .75rem .4rem; background: var(--wash); }
+nav a {
+    display: block;
+    padding: .55rem .75rem;
+    color: var(--ink);
+    text-decoration: none;
+    font: .875rem/1.45 var(--code);
+    border-radius: .4rem;
+}
+nav a:hover:not([aria-current]) { background: var(--line); }
+nav [aria-current] { color: var(--accent); background: var(--selected); font-weight: 700; }
+main { width: 100%; max-width: 62rem; padding: 3rem clamp(1.5rem, 5vw, 5rem); outline: none; }
+main h2 { margin: .4rem 0 1rem; font: bold clamp(1.6rem, 3vw, 2.45rem)/1.2 var(--code); letter-spacing: -.045em; }
+main p { margin-top: .5rem; color: var(--muted); }
+.return { border-left: 3px solid #ec701d; background: var(--wash); padding: .8rem 1rem; margin-top: 1.5rem; }
+.return a, section a { font-family: var(--code); }
+section { margin-top: 2rem; }
+section > a { display: inline-block; margin: .25rem 1.25rem .25rem 0; max-width: 100%; }
+h3 { margin-bottom: .5rem; font-size: 1.1rem; }
+article { padding: 1.25rem 0; border-top: 1px solid var(--line); }
+code { font: 600 1rem/1.6 var(--code); }
+p code { font: .94em var(--code); background: var(--wash); padding: .1em .3em; border-radius: .2em; }
+article section { margin: 1rem 0 0 1rem; }
+article section h3 { font-size: .9rem; }
+article article { padding: .75rem 0; }
+.deprecated { color: var(--accent); font-weight: 600; }
+
+@media (max-width: 48rem) {
+    header { height: 3.75rem; font-size: .85rem; }
+    .brand { font-size: .95rem; gap: .5rem; }
+    .brand img { width: 2rem; }
+    .workspace { display: block; }
+    aside { position: static; height: auto; border: 0; border-bottom: 1px solid var(--line); }
+    .tools { padding: 1rem 1.25rem 0; }
+    label { margin-top: .75rem; }
+    nav { max-height: 12rem; padding: 0 .5rem .5rem; }
+    nav:empty { display: none; }
+    nav h2 { padding-top: .5rem; }
+    main { padding: 1.75rem 1.25rem; }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --ink: #f5f7fa;
+        --muted: #bfcbda;
+        --accent: #ffae73;
+        --line: #354052;
+        --paper: #141c28;
+        --wash: #1c2736;
+        --selected: #492815;
+    }
+}

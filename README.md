@@ -59,3 +59,22 @@ the `bin/update.sh` script to update these things:
 ```bash
 ./bin/update.sh
 ```
+
+### Update the GraphQL reference
+
+The [interactive reference](https://devdocs.mage-os.org/graphql/index.html) is served from `public/graphql/`.
+It reads a checked-in schema snapshot. Browsing the reference never queries a store.
+
+For each release, use a fresh development installation with the default modules, no sample data and
+introspection enabled. Extra attributes and extensions change the schema. Keep merchant installations
+out of this process. Verify the release number with `bin/magento --version`, then run the generator
+from the website root with Node.js 22 or later. Replace the example URL and version.
+
+```bash
+node bin/graphql-reference.mjs https://store.test/graphql 4.1.0
+node --test tests/graphql-reference.test.mjs
+```
+
+Review the diff in `public/graphql/schema.json` for site-specific data and check a query, a mutation
+and a linked input type in `/graphql/index.html`. The snapshot has one line per type to keep changes
+local to the affected types. Publish the website before linking new operations from the docs.
