@@ -81,15 +81,6 @@ html[color-theme="system"] #header__indeterminate {
     }
 }
 
-.dark .cls-1,
-.cls-2 {
-    @apply stroke-white fill-none;
-    stroke-linejoin: round;
-}
-.cls-1 {
-    stroke-linecap: round;
-}
-
 /* Color mode buttons */
 #header__sun,
 #header__moon,
