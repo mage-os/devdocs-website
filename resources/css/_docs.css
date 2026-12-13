@@ -1,8 +1,18 @@
+.docs-sidebar-column {
+    @apply shrink-0 lg:w-80 2xl:w-full 2xl:max-w-lg;
+}
+
 .callout p {
     @apply mb-0;
 }
 
 .docs_main {
+    /* Leave room for the sticky header on section jumps and keyboard navigation. */
+    [id],
+    :focus {
+        @apply scroll-mt-20;
+    }
+
     a[name] {
         @apply relative block invisible -top-[45px] sm:-top-[30px];
     }
