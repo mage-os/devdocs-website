@@ -67,8 +67,10 @@ It reads a checked-in schema snapshot. Browsing the reference never queries a st
 
 For each release, use a fresh development installation with the default modules, no sample data and
 introspection enabled. Extra attributes and extensions change the schema. Keep merchant installations
-out of this process. Verify the release number with `bin/magento --version`, then run the generator
-from the website root with Node.js 22 or later. Replace the example URL and version.
+out of this process. Verify the release number with `bin/magento --version` and check
+`bin/magento module:status Magento_TwoFactorAuth MageOS_PasskeyAuth`. Both modules need to be enabled
+for the schema to include the passkey query and mutations. Run the generator from the website root
+with Node.js 22 or later. Replace the example URL and version.
 
 ```bash
 node bin/graphql-reference.mjs https://store.test/graphql 4.1.0

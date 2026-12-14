@@ -16,6 +16,21 @@ test('the guide links resolve and preserve defaults and required input fields', 
     assert.ok(field('ProductInterface', 'attribute_set_id').deprecated);
 });
 
+test('the reference includes the passkey operations from the bundled module', () => {
+    assert.equal(field(schema.query, 'customerPasskeys')?.type, '[CustomerPasskey]');
+    const mutations = {
+        createPasskeyAuthenticationOptions: 'PasskeyCeremonyOptions',
+        createPasskeyRegistrationOptions: 'PasskeyCeremonyOptions',
+        deleteCustomerPasskey: 'DeleteCustomerPasskeyOutput',
+        renameCustomerPasskey: 'CustomerPasskey',
+        verifyPasskeyAuthentication: 'PasskeyAuthenticationResult',
+        verifyPasskeyRegistration: 'CustomerPasskey',
+    };
+    for (const [name, type] of Object.entries(mutations)) {
+        assert.equal(field(schema.mutation, name)?.type, type, name);
+    }
+});
+
 test('each type, argument and field links to a known type', () => {
     assert.equal(types.size, schema.types.length);
     for (const type of schema.types) {
