@@ -1,4 +1,4 @@
-{"version":"4.1.0","query":"Query","mutation":"Mutation","types":[
+{"version":"4.2.0","query":"Query","mutation":"Mutation","types":[
 {"name":"AddBundleProductsToCartInput","kind":"INPUT_OBJECT","description":"Defines the bundle products to add to the cart.","fields":[{"name":"cart_id","type":"String!","description":"The ID of the cart."},{"name":"cart_items","type":"[BundleProductCartItemInput]!","description":"An array of bundle products to add."}]},
 {"name":"AddBundleProductsToCartOutput","kind":"OBJECT","description":"Contains details about the cart after adding bundle products.","fields":[{"name":"cart","type":"Cart!","description":"The cart after adding products."}]},
 {"name":"AddConfigurableProductsToCartInput","kind":"INPUT_OBJECT","description":"Defines the configurable products to add to the cart.","fields":[{"name":"cart_id","type":"String!","description":"The ID of the cart."},{"name":"cart_items","type":"[ConfigurableProductCartItemInput]!","description":"An array of configurable products to add."}]},

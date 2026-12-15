@@ -1,112 +1,242 @@
-.docs-sidebar-column {
-    @apply shrink-0 lg:w-80 2xl:w-full 2xl:max-w-lg;
+.guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(13rem, 16vw, 15.5rem);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--gutter);
+    align-items: start;
+    margin: 0 calc(var(--edge) + 2rem) 0 var(--gutter);
+    padding-bottom: 5rem;
 }
 
-.callout p {
-    @apply mb-0;
+.guide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    min-height: 14rem;
+    padding: 1.4rem 0;
+    container-type: inline-size;
 }
 
-.docs_main {
-    /* Leave room for the sticky header on section jumps and keyboard navigation. */
-    [id],
-    :focus {
-        @apply scroll-mt-20;
-    }
-
-    a[name] {
-        @apply relative block invisible -top-[45px] sm:-top-[30px];
-    }
-
-    .table-wrapper {
-        @apply overflow-x-auto mb-4;
-
-        table {
-            @apply mb-0;
-        }
-    }
-
-    table {
-        @apply border-collapse w-full text-base mb-4 text-base;
-
-        th {
-            @apply font-semibold;
-        }
-
-        th,
-        td {
-            @apply p-3 border border-gray-300 text-left;
-        }
-
-        /*
-        * even,odd lines
-        */
-
-        th,
-        tr:nth-child(odd) td {
-            @apply bg-gray-50;
-        }
-    }
-
-    ul:not(:first-of-type),
-    .content-list ul {
-        @apply list-none p-0 mx-0 mt-0 mb-4;
-
-        li {
-            @apply relative block ml-5 mb-4 text-gray-700;
-
-            a {
-                @apply no-underline;
-            }
-
-            &::before {
-                content: "";
-                @apply absolute w-[9px] h-[10px] left-0 -ml-5 top-[0.40em] bg-contain;
-                background: url(/img/icons/ul_marker.min.svg) no-repeat center;
-            }
-        }
-    }
-
-    h1 + ul {
-        @apply m-0 p-0 list-none;
-
-        li {
-            @apply block mb-[0.5em];
-            & a {
-                @apply relative font-normal text-gray-900 no-underline hover:underline;
-
-                &::before {
-                    content: "» ";
-                    @apply text-orange-600 -mt-0.5 -ml-3 absolute;
-                }
-            }
-        }
-
-        ul {
-            @apply mt-[0.5em] p-0 mb-0;
-
-            li {
-                @apply pl-[1.5em];
-
-                a {
-                    @apply font-normal;
-                }
-            }
-        }
-    }
+.guide-intro {
+    flex: 1;
+    min-width: 0;
+    padding: 1.25rem 0;
+    color: var(--ink);
 }
 
-.list-custom {
-    li {
-        @apply pl-4 relative;
-
-        &:before {
-            @apply absolute -ml-5 top-[0.15em] left-0 w-[9px] h-[10px] bg-contain bg-no-repeat;
-            content: "";
-            background: url(/img/icons/ul_marker.min.svg) 50%;
-        }
-    }
+.guide-path,
+.guide-actions,
+.guide-header a:not(.heading-permalink) {
+    display: flex;
+    gap: .45rem;
+    align-items: center;
+    font-size: .865rem;
+    font-weight: 500;
+    color: var(--muted);
+    .icon { width: 1rem; height: 1rem; }
 }
+
+.guide-path {
+    margin-bottom: 1.1rem;
+    > .icon { color: var(--icon); width: .875rem; }
+    span { color: var(--accent); font-weight: 580; }
+}
+
+.guide-intro h1 {
+    font-size: clamp(2.15rem, 5.85cqw, 3rem);
+    font-weight: 690;
+    line-height: 1.1;
+    letter-spacing: -.045em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+.guide-actions {
+    flex-wrap: wrap;
+    margin-top: 1.45rem;
+    gap: .6rem 1.25rem;
+
+    a { padding-block: .2rem; }
+    .icon { color: var(--icon); }
+}
+
+.guide-header a:not(.heading-permalink):hover {
+    color: var(--accent);
+    .icon { color: inherit; }
+}
+
+.guide-art {
+    flex: none;
+    overflow: visible;
+    width: 43%;
+    margin: 0 -2% 0 0;
+    color: #b6becb;
+    --art-top: #fff;
+    --art-face: #f7f9fc;
+    --art-side: #e6ebf2;
+    --art-shade: #cdd6e2;
+    --art-edge: #c5ceda;
+    --art-vent: #95a3b6;
+}
+
+/* Leave room for unbroken module names and file paths. */
+.long-title {
+    .guide-art { width: 31%; }
+    h1 { font-size: clamp(1.5rem, 4.15cqw, 2.25rem); }
+}
+
+.dark .guide-art {
+    color: #576374;
+    --art-top: #4a5465;
+    --art-face: #333c49;
+    --art-side: #222b38;
+    --art-shade: #151a22;
+    --art-edge: #5b687b;
+    --art-vent: #8391a7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .art-object { animation: hover-object 4s ease-in-out; }
+    .art-cubes { animation: hover-object 3.5s .6s ease-in-out; }
+    .guide-art .art-object { transition: translate .6s ease; }
+    .guide-art:hover .art-object { translate: 0 -6px; }
+
+    #docs-menu summary .icon:last-child,
+    .outline-toggle .icon:last-child { transition: transform .15s ease; }
+}
+
+@keyframes hover-object {
+    50% { transform: translateY(-7px); }
+}
+
+.guide-outline {
+    position: sticky;
+    top: var(--header-height);
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    max-height: calc(100dvh - var(--header-height));
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+    padding: 2.8rem .35rem 2rem;
+    font-size: .855rem;
+    line-height: 1.5;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.outline-title, .outline-toggle {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    color: var(--ink);
+    font-size: .9rem;
+    font-weight: 610;
+    .icon { width: 1.05rem; }
+}
+
+.outline-toggle { display: none; }
 
 .table-of-contents {
-    @apply !mb-4;
+    margin-top: 1.1rem;
+    border-left: 1px solid var(--line);
+
+    a {
+        display: block;
+        padding: .38rem 0 .38rem 1.05rem;
+        &:hover { color: var(--ink); }
+        &[aria-current] {
+            color: var(--accent);
+            font-weight: 550;
+            box-shadow: -2px 0 var(--orange);
+        }
+    }
+
+    ul a { padding-left: 2rem; font-size: .805rem; }
+
+    li { position: relative; }
+    a:has(+ button) { padding-right: 1.8rem; }
+    button {
+        position: absolute;
+        top: .1rem;
+        right: 0;
+        width: 1.8rem;
+        height: 1.8rem;
+        border-radius: .35rem;
+        &:hover { background-color: var(--subtle); }
+        &::before {
+            content: "";
+            display: block;
+            width: .42rem;
+            height: .42rem;
+            margin: auto;
+            border: solid currentColor;
+            border-width: 0 1.5px 1.5px 0;
+            transform: rotate(-45deg);
+        }
+        &[aria-expanded=true]::before { transform: rotate(45deg); }
+        &[aria-expanded=false] + ul { display: none; }
+    }
+}
+
+@media (max-width: 1199px) {
+    .guide {
+        display: block;
+        max-width: 48rem;
+        margin: 0 auto;
+        padding-inline: 2rem;
+    }
+
+    .guide-outline {
+        padding: 0;
+        margin: 0 0 1.45rem;
+        max-height: none;
+        position: static;
+        overflow: visible;
+        border-block: 1px solid var(--line);
+    }
+
+    .outline-title { display: none; }
+    .outline-toggle {
+        display: flex;
+        width: 100%;
+        padding: .85rem 0;
+        .icon:last-child { margin-left: auto; transform: rotate(90deg); }
+        &[aria-expanded=true] .icon:last-child { transform: rotate(-90deg); }
+        &[aria-expanded=false] + #outline-links { display: none; }
+    }
+
+    .table-of-contents { margin: 0 0 1rem; }
+    .table-of-contents a { padding-block: .55rem; }
+    .table-of-contents button { width: 2.5rem; height: 2.3rem; }
+    .table-of-contents a:has(+ button) { padding-right: 2.5rem; }
+}
+
+@media (max-width: 600px) {
+    .guide { padding: 0 1.25rem 3rem; }
+    .guide-header { min-height: 0; padding: 1.75rem 0 1.25rem; }
+}
+
+@container (max-width: 34rem) {
+    .guide-intro { padding: 0; }
+    .guide-intro h1 {
+        font-size: clamp(1.7rem, 8.25cqw, 2.1rem);
+        max-width: 65%;
+    }
+    .guide-path { margin-bottom: .85rem; max-width: 72%; }
+    .guide-actions { margin-top: 1.15rem; }
+    .guide-header a:not(.heading-permalink), .guide-path { font-size: .82rem; }
+    .guide-art {
+        position: absolute;
+        top: 50%;
+        right: -.6rem;
+        width: 38%;
+        max-width: 10.5rem;
+        transform: translateY(-66%);
+    }
+
+    .long-title .guide-path { min-height: 3.65rem; }
+    .long-title .guide-intro h1 { max-width: none; font-size: clamp(1.15rem, 6cqw, 1.65rem); }
+    .long-title .guide-art { top: 1.25rem; transform: none; }
 }

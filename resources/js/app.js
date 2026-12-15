@@ -1,6 +1,5 @@
 import Alpine from 'alpinejs';
 import Focus from '@alpinejs/focus';
-import mermaid from 'mermaid';
 
 import './clipboard';
 import './components/search';
@@ -15,10 +14,9 @@ document.addEventListener('DOMContentLoaded', () => {
         import('./docs.js');
     }
 
-    mermaid.initialize({
-        startOnLoad: true,
-        theme: 'default'
-    });
+    if (document.querySelector('.mermaid')) {
+        import('mermaid').then(({ default: mermaid }) => mermaid.run());
+    }
 
     import('./components/accessibility');
 });

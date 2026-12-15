@@ -1,5 +1,3 @@
-<h1>Page not found.</h1>
-
 @if($otherVersions->isEmpty())
     <p>This page may have been moved or removed. Use the search or the navigation to find what you are looking for.</p>
 @else

@@ -101,7 +101,6 @@ class DocsController extends Controller
         $pageCustomData = $docPage['frontendMatter'] ?? [];
         $metaDescription = $pageCustomData['description'] ?? self::DEFAULT_META_DESCRIPTION;
         $metaKeywords = $pageCustomData['keywords'] ?? self::DEFAULT_META_KEYWORDS;
-        $communityNote = $pageCustomData['communityNote'] ?? true;
         $contributors = $pageCustomData['contributors'] ?? false;
         $contributorsData = $contributors ? explode(',', $contributors) : [];
 
@@ -116,7 +115,8 @@ class DocsController extends Controller
 
             return response()->view('docs', [
                 'title' => 'Page not found',
-                'index' => $this->docs->getIndex($version),
+                'index' => $this->docs->navigation($version),
+                'currentPath' => null,
                 'content' => view('docs-missing', [
                     'otherVersions' => $otherVersions,
                     'page' => $page,
@@ -128,12 +128,11 @@ class DocsController extends Controller
                 'metaTitle' => 'Page not found',
                 'metaDescription' => self::DEFAULT_META_DESCRIPTION,
                 'metaKeywords' => self::DEFAULT_META_KEYWORDS,
-                'communityNote' => false,
                 'contributors' => [],
             ], 404);
         }
 
-        $title = (new Crawler($content))->filterXPath('//h1');
+        $title = (new Crawler($docPage['heading']))->filterXPath('//h1');
 
         $section = '';
 
@@ -151,7 +150,10 @@ class DocsController extends Controller
 
         return response()->view('docs', [
             'title' => count($title) ? $title->text() : self::DEFAULT_META_TITLE,
-            'index' => $this->docs->getIndex($version),
+            'index' => $this->docs->navigation($version),
+            'currentPath' => '/docs/'.$version.'/'.$sectionPage,
+            'heading' => $docPage['heading'],
+            'toc' => $docPage['toc'],
             'content' => $content,
             'currentVersion' => $version,
             'versions' => Documentation::getDocVersions(),
@@ -161,7 +163,6 @@ class DocsController extends Controller
             'metaTitle' => count($title) ? $title->text() : self::DEFAULT_META_TITLE,
             'metaDescription' => $metaDescription,
             'metaKeywords' => $metaKeywords,
-            'communityNote' => $communityNote,
             'contributors' => $contributorsData,
             'faq' => FaqStructuredData::fromHtml($content),
             'searchTool' => DocsSearch::tool(),

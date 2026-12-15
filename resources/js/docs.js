@@ -1,181 +1,99 @@
-import Prism from 'prismjs';
-Prism.manual = true;
+// Keep the current guide in view without scrolling the article on initial load.
+const menu = document.getElementById('docs-menu');
+const currentGuide = menu.querySelector('[aria-current="page"]');
 
-// highlightCode();
-wrapHeadingsInAnchors();
-setupNavCurrentLinkHandling();
-replaceBlockquotesWithCalloutsInDocs();
-highlightSupportPolicyTable();
-
-function highlightCode() {
-    [...document.querySelectorAll('pre code')].forEach(el => {
-        Prism.highlightElement(el);
-    });
-}
-
-function wrapHeadingsInAnchors() {
-    [...document.querySelector('.docs_main').querySelectorAll('a[name]')].forEach(anchor => {
-        const heading = anchor.parentNode.nextElementSibling;
-        heading.id = anchor.name;
-        anchor.href = `#${anchor.name}`;
-        anchor.removeAttribute('name');
-        [...heading.childNodes].forEach(node => anchor.appendChild(node));
-        heading.appendChild(anchor);
-    });
-}
-
-function setupNavCurrentLinkHandling() {
-    // Can return two, one for mobile nav and one for desktop nav
-    [...document.querySelectorAll('.docs_sidebar ul')].forEach(nav => {
-        const pathLength = window.location.pathname.split('/').length;
-        const current = nav.querySelector('li a[href="' + (pathLength === 3 ? window.location.pathname+"/installation" : window.location.pathname) + '"]');
-
-        if (current) {
-            current.parentNode.parentNode.parentNode.classList.add('sub--on');
-            current.parentNode.classList.add('active');
+if (currentGuide) {
+    const revealGuide = () => {
+        if (currentGuide.offsetTop + currentGuide.offsetHeight * 2 > menu.clientHeight) {
+            menu.scrollTop = currentGuide.offsetTop - menu.clientHeight / 3;
         }
-    });
+    };
+    new ResizeObserver(revealGuide).observe(menu);
+}
 
-    [...document.querySelectorAll('.docs_sidebar h2')].forEach(el => {
-        el.addEventListener('click', (e) => {
-            e.preventDefault();
+for (const label of document.querySelectorAll('.docs_main blockquote > p:first-child > strong:first-child')) {
+    if (label.textContent === 'Warning') label.closest('blockquote').classList.add('warning');
+}
 
-            const active = el.parentNode.classList.contains('sub--on');
+for (const link of document.querySelectorAll('.heading-permalink')) {
+    const title = link.parentElement.textContent.trim();
+    link.parentElement.setAttribute('aria-label', title);
+    link.setAttribute('aria-label', 'Link to ' + title);
+}
 
-            [...document.querySelectorAll('.docs_sidebar ul li')].forEach(el => el.classList.remove('sub--on'));
-
-            if(! active) {
-                el.parentNode.classList.add('sub--on');
-            }
-        });
-    });
-
-    // Add .has-children class to parent elements
-    [...document.querySelectorAll('.docs_sidebar ul li')].forEach(el => {
-        if (el.querySelector('ul')) {
-            el.classList.add('has-children');
+// Only add a tab stop when a keyboard user needs to scroll horizontally.
+const horizontalScroll = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+        if (target.scrollWidth > target.clientWidth) {
+            target.tabIndex = 0;
+        } else {
+            target.removeAttribute('tabindex');
         }
-    });
-
-    // Add .child-indicator class to child elements
-    [...document.querySelectorAll('.docs_sidebar ul ul li')].forEach(el => {
-        el.classList.add('child-indicator');
-    });
-}
-
-function replaceBlockquotesWithCalloutsInDocs() {
-    [...document.querySelectorAll('.docs_main blockquote p')].forEach(el => {
-        // Legacy Laravel styled notes...
-        replaceBlockquote(el, /\{(.*?)\}/, (type) => {
-            switch (type) {
-                case "note":
-                    return ['/img/callouts/exclamation.min.svg', 'bg-red-600'];
-                case "tip":
-                    return ['/img/callouts/lightbulb.min.svg', 'bg-purple-600'];
-                case "laracasts":
-                case "video":
-                    return ['/img/callouts/laracast.min.svg', 'bg-blue-600'];
-                default:
-                    return [null, null];
-            }
-        });
-
-        // GitHub styled notes...
-        replaceBlockquote(el, /^<strong>(.*?)<\/strong>(?:<br>\n?)?/, (type) => {
-            switch (type) {
-                case "Warning":
-                    return ['/img/callouts/exclamation.min.svg', 'bg-red-600'];
-                case "Note":
-                    return ['/img/callouts/lightbulb.min.svg', 'bg-purple-600'];
-                default:
-                    return [null, null];
-            }
-        });
-    });
-}
-
-function replaceBlockquote(el, regex, getImageAndColorByType) {
-    var str = el.innerHTML;
-    var match = str.match(regex);
-    var img, color;
-
-    if (match) {
-        var type = match[1] || false;
     }
+});
+document.querySelectorAll('.docs_main pre, .table-wrapper').forEach(element => horizontalScroll.observe(element));
 
-    if (type) {
-        [img, color] = getImageAndColorByType(type);
-
-        if (img === null && color === null) {
-            return;
+// Trace each diagram once, when the reader reaches it.
+const diagrams = document.querySelectorAll('.guide-diagram');
+if (diagrams.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reveal = new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+            if (!isIntersecting) continue;
+            target.classList.add('in-view');
+            reveal.unobserve(target);
         }
-
-        const wrapper = document.createElement('div');
-        wrapper.classList = 'mb-10 max-w-2xl mx-auto px-4 py-8 shadow-lg lg:flex lg:items-center';
-
-        const imageWrapper = document.createElement('div');
-        imageWrapper.classList = `w-20 h-20 mb-6 flex items-center justify-center shrink-0 ${color} lg:mb-0`;
-        const image = document.createElement('img');
-        image.src = img;
-        image.classList = `opacity-75`;
-        imageWrapper.appendChild(image);
-        wrapper.appendChild(imageWrapper);
-
-        el.parentNode.insertBefore(wrapper, el);
-
-        el.innerHTML = str.replace(regex, '');
-
-        el.classList = 'mb-0 lg:ml-6';
-        wrapper.classList.add('callout');
-        wrapper.appendChild(el);
-    }
+    }, { threshold: 0.25 });
+    diagrams.forEach(diagram => reveal.observe(diagram));
 }
 
-function highlightSupportPolicyTable() {
+const links = [...document.querySelectorAll('.guide-outline .table-of-contents a')];
+const sections = links.map(link => ({
+    link,
+    heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+})).filter(section => section.heading);
 
-    function highlightCells(table) {
-        const currentDate = new Date().valueOf();
+if (sections.length) {
+    let current;
+    const toolbar = document.querySelector('.docs-toolbar');
+    const outline = document.querySelector('.guide-outline');
 
-        Array.from(table.rows).forEach((row, rowIndex) => {
-            if (rowIndex > 0) {
-                const cells = row.cells;
-                const versionCell = cells[0];
-                const bugDateCell = getCellDate(cells[cells.length - 2]);
-                const securityDateCell = getCellDate(cells[cells.length - 1]);
-
-                if (currentDate > securityDateCell) {
-                    // End of life.
-                    versionCell.classList.add('bg-red-500', 'support-policy-highlight');
-                } else if ((currentDate <= securityDateCell) && (currentDate > bugDateCell)) {
-                    // Security fixes only.
-                    versionCell.classList.add('bg-orange-600', 'support-policy-highlight');
-                }
-            }
+    // Keep long guides scannable while preserving every generated subsection link.
+    outline.querySelectorAll('.table-of-contents > li > ul').forEach((list, index) => {
+        const toggle = document.createElement('button');
+        list.id = 'subsections-' + index;
+        toggle.setAttribute('aria-controls', list.id);
+        toggle.setAttribute('aria-label', 'Subsections of ' + list.previousElementSibling.textContent);
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.addEventListener('click', () => {
+            toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true');
         });
+        list.before(toggle);
+    });
+
+    function updateSection() {
+        const top = toolbar.offsetHeight + 32;
+        const { link } = sections.findLast(({ heading }) => heading.getBoundingClientRect().top <= top) ?? sections[0];
+        if (link === current) return;
+
+        current?.removeAttribute('aria-current');
+        link.setAttribute('aria-current', 'location');
+        current = link;
+        link.closest('ul[id]')?.previousElementSibling.setAttribute('aria-expanded', 'true');
+
+        if (outline.scrollHeight > outline.clientHeight) {
+            const position = link.getBoundingClientRect().top - outline.getBoundingClientRect().top;
+            if (position < 0 || position + link.offsetHeight > outline.clientHeight) {
+                outline.scrollTop += position - outline.clientHeight / 3;
+            }
+        }
     }
 
-    const table = document.querySelector('.docs_main #support-policy ~ div table:first-of-type');
-
-    if (table) {
-        highlightCells(table);
-
-        return;
-    }
-
-    // <=v9 documentation branches use the old dom structure which doesn't contain the table overflow fix. It's easier to maintain backwards compatibility than to go back and change all the <=v9 branches.
-    const oldTable = document.querySelector('.docs_main #support-policy ~ table:first-of-type');
-
-    if (oldTable) {
-        highlightCells(oldTable);
-    }
-
+    // The top edge marks the reading position just below the sticky toolbar.
+    const observer = new IntersectionObserver(updateSection, {
+        rootMargin: `-${toolbar.offsetHeight + 32}px 0px 0px`,
+        threshold: [0, 1],
+    });
+    sections.forEach(({ heading }) => observer.observe(heading));
+    window.addEventListener('hashchange', updateSection);
+    updateSection();
 }
-
-function getCellDate(cell) {
-    return Date.parse(cell.innerHTML.replace(/(\d+)(st|nd|rd|th)/, '$1'));
-}
-
-import { toDarkMode, toLightMode, toSystemMode } from './components/theme';
-window.toDarkMode = toDarkMode;
-window.toLightMode = toLightMode;
-window.toSystemMode = toSystemMode;

@@ -10,6 +10,11 @@
     <link rel="canonical" href="{{ url($canonical) }}">
     @endif
 
+    @isset($currentVersion)
+        <link rel="preload" as="font" type="font/woff2" crossorigin
+              href="{{ \Illuminate\Support\Facades\Vite::asset('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') }}">
+    @endisset
+
     <!-- Primary Meta Tags -->
     <meta name="title" content="{{ $metaTitle }}">
     <meta name="description" content="{{ $metaDescription }}">
@@ -56,7 +61,9 @@
     })(window,document,'script','dataLayer','GTM-5DBRTJMQ');</script>
     <!-- End Google Tag Manager -->
 
-    <link rel="preconnect" href="https://{{ config('algolia.connections.main.id') }}-dsn.algolia.net" crossorigin />
+    @if (config('algolia.connections.main.id'))
+        <link rel="preconnect" href="https://{{ config('algolia.connections.main.id') }}-dsn.algolia.net" crossorigin />
+    @endif
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -75,11 +82,11 @@
 
     @include('partials.theme')
 </head>
-<body
+<body id="top"
     x-data="{
         navIsOpen: false,
     }"
-    class="w-full h-full font-sans antialiased text-gray-900 language-php"
+    class="w-full h-full font-sans antialiased text-gray-900 @isset($currentVersion) docs-page @endisset"
 >
 
 @yield('content')
@@ -118,10 +125,6 @@
         window.addEventListener('hashchange', scrollToSection);
     })();
 </script>
-
-<div class="fixed">
-    <input type="text">
-</div>
 
 </body>
 </html>

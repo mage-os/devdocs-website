@@ -112,8 +112,8 @@ export default {
             pint: "#ffd000",
         },
         fontFamily: {
-            sans: ["Montserrat", ...defaultTheme.fontFamily.sans],
-            mono: ["source-code-pro", ...defaultTheme.fontFamily.mono],
+            sans: ["Inter Variable", ...defaultTheme.fontFamily.sans],
+            mono: defaultTheme.fontFamily.mono,
         },
     },
     plugins: [],

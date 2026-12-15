@@ -1,18 +1,18 @@
 @import "tailwindcss/base";
+@import "@fontsource-variable/inter/index.css";
 
 @import "tailwindcss/components";
 
 @import "./_typography.css";
 @import "./_code.css";
+@import "./_diagrams.css";
 @import "./_sidebar_layout.css";
 @import "./_search.css";
 @import "./_docs.css";
+@import "./_footer.css";
 @import "./_accessibility.css";
 
 @import "tailwindcss/utilities";
-
-@import "./_dark_mode.css";
-@import "./_gradient-box.css";
 
 [x-cloak] {
     @apply !hidden;
