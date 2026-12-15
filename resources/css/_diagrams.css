@@ -145,6 +145,16 @@
 .guide-diagram:has(input:checked) .minute-hand { transform: rotate(96deg); }
 .guide-diagram:has(input:checked) .accepted-range { stroke-dashoffset: -10; }
 
+/* The copy controls wrap each pre after page load. Switch the whole example either way. */
+.extension-ci-workflow > :last-child { display: none; }
+#diagram-extension-ci:has(input:checked) ~ .extension-ci-workflow {
+    > :first-child { display: none; }
+    > :last-child { display: block; }
+}
+
+.extension-ci-workflow > :first-child .code-header > span::after { content: ' · Mage-OS'; }
+.extension-ci-workflow > :last-child .code-header > span::after { content: ' · Ecosystem'; }
+
 @media (prefers-reduced-motion: no-preference) {
     .guide-diagram .accepted-range { transition: stroke-dashoffset .4s ease-in-out; }
     .guide-diagram .minute-hand { transition: transform .42s ease-in-out; }

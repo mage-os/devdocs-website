@@ -58,6 +58,42 @@ final class GuideDiagramsTest extends TestCase
         }
     }
 
+    public function test_extension_ci_switch_only_changes_the_complete_workflow(): void
+    {
+        $diagram = "```text diagram=extension-ci\nChecks\n```\n\n";
+        $workflow = <<<'YAML'
+            versions:
+              with:
+                project: mage-os
+                kind: currently-supported
+            check-extension:
+              uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@v9
+              with:
+                matrix: ${{ needs.versions.outputs.matrix }}
+                magento_repository: https://repo.mage-os.org/
+                fail-fast: false
+            YAML;
+        $custom = "with:\n  project: mage-os\n  kind: custom";
+        $samples = "```yaml\n$workflow\n```\n\n```yaml\n$custom\n```";
+        $ecosystem = str_replace(
+            ['project: mage-os', "    magento_repository: https://repo.mage-os.org/\n"],
+            ['project: ecosystem', ''],
+            $workflow
+        );
+
+        $converter = new GithubFlavoredMarkdownConverter();
+        $body = new Crawler($converter->convertGuide($diagram.$samples)['content']);
+        $variants = $body->filter('#diagram-extension-ci ~ .extension-ci-workflow > pre > code.language-yaml');
+        self::assertSame([$workflow."\n", $ecosystem."\n"], $variants->extract(['_text']));
+        self::assertSame([$custom."\n"], $body->filter('.extension-ci-workflow ~ pre code')->extract(['_text']));
+
+        foreach ([$samples, $diagram.str_replace('magento_repository:', 'other:', $samples)] as $markdown) {
+            $fallback = new Crawler($converter->convertGuide($markdown)['content']);
+            self::assertCount(0, $fallback->filter('.extension-ci-workflow'));
+            self::assertCount(2, $fallback->filter('pre'));
+        }
+    }
+
     public function test_unknown_names_and_other_languages_keep_their_escaped_code(): void
     {
         $converter = new GithubFlavoredMarkdownConverter();
