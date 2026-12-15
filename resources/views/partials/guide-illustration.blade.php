@@ -16,6 +16,7 @@
         'Deployment & DevOps' => 'cloud',
         'Tutorials & examples' => 'tutorial',
         'Mage-OS modules' => 'modules',
+        'Optional Mage-OS Lab modules' => 'microscope',
         'Mago AI assistant' => 'assistant',
         'Community & support' => 'conversation',
         'File references' => 'folder',
