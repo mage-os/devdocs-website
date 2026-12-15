@@ -151,6 +151,38 @@
     .guide-diagram .shipped { transition: opacity .25s ease, filter .25s ease; }
     .guide-diagram .skipped { transition: opacity .25s ease; }
     .guide-diagram.in-view .trace { animation: trace-route 1.6s ease-out; }
+
+    .guide-diagram.in-view[data-diagram="extension-ci"] {
+        .ci-branch, .ci-result {
+            stroke-dasharray: 1;
+            animation: ci-draw .45s ease-in-out .2s backwards;
+        }
+        .ci-result { animation-delay: 1.75s; }
+        .ci-pass {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: ci-pass .3s ease-out 2.2s backwards;
+        }
+        .ci-job .ci-pass { animation-delay: calc(var(--start, .7s) + var(--stagger, 0s)); }
+        .ci-job:nth-child(2 of .ci-job) { --start: .9s; }
+        .ci-job:nth-child(3 of .ci-job) { --start: 1.05s; }
+        .ci-job:nth-child(4 of .ci-job) { --start: .8s; }
+        .ci-pass:nth-child(2 of .alternate) { --stagger: .09s; }
+        .ci-pass:nth-child(3 of .alternate) { --stagger: .18s; }
+        .ci-pass:nth-child(4 of .alternate) { --stagger: .27s; }
+        .ci-pass:nth-child(5 of .alternate) { --stagger: .36s; }
+    }
+}
+
+@keyframes ci-draw {
+    from { stroke-dashoffset: 1; marker-end: none; }
+    99% { marker-end: none; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes ci-pass {
+    from { opacity: 0; transform: scale(.4); }
+    to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes trace-route {
