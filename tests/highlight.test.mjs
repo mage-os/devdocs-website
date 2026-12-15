@@ -16,6 +16,7 @@ test('highlighting escapes markup and preserves the source of each sample', () =
         ['php', '<?php\nreturn $item->getData("name");'],
         ['php', 'public function execute(): void {}'],
         ['html', '<script>alert(1)</script>'],
+        ['html', '<SCRIPT type="application/json">{"text":"A & B"}</SCRIPT>'],
         ['graphql', 'query GetProducts { products { total_count } }'],
         ['json', '{"label":"A & B"}'],
         ['javascript', 'const result = items.map(i => i.id);'],
@@ -24,8 +25,9 @@ test('highlighting escapes markup and preserves the source of each sample', () =
     ]) {
         const html = highlight(code, language);
         assert.match(html, /class="token /, language);
-        assert.doesNotMatch(html, /<script>|<type |<plugin /);
-        assert.equal(html.replace(/<\/?span[^>]*>/g, '').replaceAll('&lt;', '<').replaceAll('&amp;', '&'), code);
+        const withoutTokens = html.replace(/<span class="token [\w -]+">|<\/span>/g, '');
+        const escaped = code.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+        assert.equal(withoutTokens, escaped, language);
     }
 });
 
