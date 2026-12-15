@@ -34,16 +34,25 @@ There is no container based setup. There are plenty of different setups out ther
 your favorite one. If you want a docker-based setup, [Laravel's Sail](https://laravel.com/docs/10.x/sail) might be an 
 option for you. 
 
-### Torchlight Integration
+### Syntax highlighting
 
-This project relies on Torchlight for syntax highlighting. You will need to create an account
-at [torchlight.dev](https://torchlight.dev/) and generate a free personal token for use in this project. If you used 
-the `bin/setup.sh` script to setup the project, the token is in your .env file. If not, add the following line to your
-.env file manually:
+Code samples use the language on the opening Markdown fence. The site bundles Prism with Vite
+and highlights examples in the browser without credentials. With `TORCHLIGHT_TOKEN` set in the
+environment, Torchlight renders the colors on the server. Plain text stays readable without JavaScript.
 
-```ini
-TORCHLIGHT_TOKEN=your-torchlight-token
-```
+### Guide diagrams
+
+In a guide, open a top-level code fence with three backticks followed by `text diagram=plugin-order`.
+Put a readable plain-text diagram inside. The website replaces the fence with the matching view in
+`resources/views/diagrams/plugin-order.blade.php`. GitHub, Markdown exports and sites without that view keep
+the text. Start the name with a lowercase letter and use only lowercase letters, digits and hyphens.
+
+Use the `x-diagram` component with a short description, a wide drawing and a compact drawing. Shared symbols live
+in `resources/views/partials/diagram-symbols.blade.php`. Check the example at both widths in light and dark mode.
+Keep the full explanation visible with reduced motion and place any controls outside the SVG.
+For a single switch, pass `toggle` and provide the `initial` and `alternate` slots. For independent switches,
+use the `controls` slot with labelled inputs and one live result, as in `return-period.blade.php`.
+Run `vendor/bin/phpunit tests/GuideDiagramsTest.php` to check the layouts, shared symbols and text fallback.
 
 ### Syncing Upstream Changes Into Your Fork
 
@@ -73,7 +82,7 @@ for the schema to include the passkey query and mutations. Run the generator fro
 with Node.js 22 or later. Replace the example URL and version.
 
 ```bash
-node bin/graphql-reference.mjs https://store.test/graphql 4.1.0
+node bin/graphql-reference.mjs https://store.test/graphql 4.2.0
 node --test tests/graphql-reference.test.mjs
 ```
 

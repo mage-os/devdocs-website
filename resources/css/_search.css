@@ -1,31 +1,112 @@
 @import '@docsearch/css/dist/_variables.css';
 @import '@docsearch/css/dist/modal.css';
 
-:root{--docsearch-primary-color:theme('colors.red.500');}
+.docs-page .DocSearch-Container {
+    --docsearch-highlight-color: var(--accent);
+    --docsearch-icon-color: var(--muted);
+    --docsearch-muted-color: var(--muted);
+    --docsearch-hit-active-color: var(--surface);
+    --docsearch-hit-background: var(--surface);
+    --docsearch-modal-background: var(--subtle);
+    --docsearch-searchbox-focus-background: var(--surface);
+    --docsearch-searchbox-shadow: inset 0 0 0 2px var(--accent);
+    --docsearch-footer-background: var(--surface);
+    color: var(--text);
 
-html[data-theme=dark]:root{--docsearch-primary-color:theme('colors.red.500');}
-
-.DocSearch-Button {
-    @apply w-full text-left;
+    .DocSearch-Logo a { align-items: center; min-height: 24px; }
 }
 
-.DocSearch-Button-Container {
-    @apply inline-block mr-[5px];
+.toolbar-search {
+    position: relative;
+    width: min(36vw, 30rem);
+    color: var(--muted);
+    font-size: .9rem;
 }
 
-.DocSearch-Search-Icon {
-    @apply inline-block w-4 h-4 mr-[14px] -mt-[2px] stroke-2;
+.docs-toolbar .DocSearch-Button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 2.6rem;
+    padding: 0 .75rem;
+    gap: .65rem;
+    background-color: var(--subtle);
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    &:hover { border-color: var(--icon); }
 }
 
-.main-header .DocSearch-Button-Placeholder,
-.DocSearch-Button-Keys {
-    @apply hidden;
+.DocSearch-Button-Container,
+.search-shortcut {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
 }
 
-.main-header .DocSearch-Button-Container {
-    @apply mr-0;
+.search-shortcut {
+    position: absolute;
+    inset: 0 .75rem 0 auto;
+    pointer-events: none;
+    gap: .2rem;
+
+    kbd {
+        display: grid;
+        place-items: center;
+        font-weight: 500;
+        font-family: inherit;
+        font-size: .72rem;
+        border: 1px solid var(--line);
+        background-color: var(--surface);
+        border-radius: .3rem;
+        min-width: 1.3rem;
+        height: 1.35rem;
+        padding-inline: .27rem;
+    }
 }
 
-.main-header .DocSearch-Search-Icon {
-    @apply text-gray-900 w-5 h-5 stroke-[1.5];
+.DocSearch-Button .icon, .DocSearch-Button .DocSearch-Search-Icon { width: 1.125rem; height: 1.125rem; }
+.main-header .DocSearch-Button-Placeholder, .DocSearch-Button-Keys { display: none; }
+
+#guide-search {
+    position: fixed;
+    top: 12dvh;
+    margin: 0 auto;
+    background: var(--surface);
+    color: var(--text);
+    width: min(calc(100vw - 2rem), 36rem);
+    max-height: 76dvh;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: .85rem;
+    box-shadow: 0 1.5rem 4rem #0002;
+    &::backdrop { background: #10152070; }
+    form {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.15rem;
+        font-size: 1rem;
+        border-bottom: 1px solid var(--line);
+    }
+    input { width: 100%; padding: .25rem; background: transparent; }
+    div { padding: .65rem; }
+    a, p { display: block; padding: .75rem; border-radius: .5rem; }
+    a:hover, a:focus-visible { background: var(--tint); color: var(--accent); }
+}
+
+@media (max-width: 880px) {
+    .search-shortcut { display: none; }
+}
+
+@media (max-width: 700px) {
+    .toolbar-search { width: auto; margin-left: auto; }
+    .docs-toolbar .DocSearch-Button {
+        width: 2.5rem;
+        padding: 0;
+        justify-content: center;
+        border: none;
+        background-color: transparent;
+    }
+    .docs-toolbar .DocSearch-Button-Placeholder { display: none; }
+    .DocSearch-Button .icon, .DocSearch-Button .DocSearch-Search-Icon { width: 1.25rem; height: 1.25rem; }
 }

@@ -1,190 +1,78 @@
 @extends('partials.layout')
 
 @section('content')
+    @php
+        $section = collect($index)->search(fn ($links) => isset($links[$currentPath]));
+    @endphp
+
     <x-accessibility.skip-to-content-link/>
-    <header
-            class="sticky top-0 z-30 h-16 border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-dark-700"
-            x-trap.inert.noscroll="navIsOpen"
-            @resize.window="navIsOpen = navIsOpen && window.innerWidth < 1024"
-            @keydown.window.escape="navIsOpen = false"
-            @keydown.ctrl.k="navIsOpen = false"
-            @keydown.meta.k="navIsOpen = false"
-            @keydown.slash="navIsOpen = false"
-            @click.away="navIsOpen = false"
-    >
-        <div class="flex h-full items-center">
-            <a href="/" class="docs-sidebar-column flex items-center justify-end pl-5 pr-4 sm:pl-16 sm:pr-8 lg:pl-0 xl:pr-12">
-                <img class="h-6 w-auto sm:hidden" src="/img/Mage-OSLogoMark.svg" alt="Mage-OS">
-                <img class="hidden h-8 w-auto sm:block lg:h-auto lg:w-64 xl:w-56" src="/img/Mage-OSLogoOrange.svg" alt="Mage-OS">
-            </a>
-            <div class="flex min-w-0 max-w-screen-lg flex-1 items-center pr-5 sm:pr-16 lg:px-24">
-                <div id="docsearch"
-                     class="min-w-0 flex-1 text-gray-800 dark:text-gray-400 [&>button]:h-10"
-                     @click="navIsOpen = false"></div>
-                @isset($edit_link)
-                    <a href="{{ $edit_link }}" target="_blank" title="Edit this page" class="shrink-0 text-gray-600 dark:text-gray-400">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 100 100"
-                             fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
-                            <path d="M42.16,66,30,70l3.23-12.33L63.38,25.78a.87.87,0,0,1,1.23,0L72.23,33a.87.87,0,0,1,.05,1.23Z"/>
-                            <line x1="58.58" y1="30.85" x2="67.48" y2="39.26"/>
-                            <line x1="31.2" y1="65.5" x2="34.44" y2="68.56"/>
-                            <line x1="27.49" y1="74.49" x2="64.48" y2="74.49"/>
-                        </svg>
-                    </a>
-                @endisset
-                <button id="header__sun"
-                        onclick="toSystemMode()"
-                        title="Switch to system theme"
-                        class="w-10 h-10 shrink-0 text-gray-600 dark:text-gray-400">
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                         class="mx-auto icon icon-tabler icon-tabler-sun"
-                         width="24"
-                         height="24"
-                         viewBox="0 0 24 24"
-                         stroke-width="2"
-                         stroke="currentColor"
-                         fill="none"
-                         stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                        <circle cx="12" cy="12" r="4"></circle>
-                        <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"></path>
-                    </svg>
-                </button>
-                <button id="header__moon"
-                        onclick="toLightMode()"
-                        title="Switch to light mode"
-                        class="w-10 h-10 shrink-0 text-gray-600 dark:text-gray-400">
-                    <svg class="mx-auto w-6 h-6" viewBox="0 0 24 24">
-                        <path fill="currentColor"
-                              d="M17.75,4.09L15.22,6.03L16.13,9.09L13.5,7.28L10.87,9.09L11.78,6.03L9.25,4.09L12.44,4L13.5,1L14.56,4L17.75,4.09M21.25,11L19.61,12.25L20.2,14.23L18.5,13.06L16.8,14.23L17.39,12.25L15.75,11L17.81,10.95L18.5,9L19.19,10.95L21.25,11M18.97,15.95C19.8,15.87 20.69,17.05 20.16,17.8C19.84,18.25 19.5,18.67 19.08,19.07C15.17,23 8.84,23 4.94,19.07C1.03,15.17 1.03,8.83 4.94,4.93C5.34,4.53 5.76,4.17 6.21,3.85C6.96,3.32 8.14,4.21 8.06,5.04C7.79,7.9 8.75,10.87 10.95,13.06C13.14,15.26 16.1,16.22 18.97,15.95M17.33,17.97C14.5,17.81 11.7,16.64 9.53,14.5C7.36,12.31 6.2,9.5 6.04,6.68C3.23,9.82 3.34,14.64 6.35,17.66C9.37,20.67 14.19,20.78 17.33,17.97Z"/>
-                    </svg>
-                </button>
-                <button id="header__indeterminate"
-                        onclick="toDarkMode()"
-                        title="Switch to dark mode"
-                        class="w-10 h-10 shrink-0 text-gray-600 dark:text-gray-400">
-                    <svg class="mx-auto w-6 h-6" viewBox="0 0 24 24">
-                        <path fill="currentColor"
-                              d="M12 2A10 10 0 0 0 2 12A10 10 0 0 0 12 22A10 10 0 0 0 22 12A10 10 0 0 0 12 2M12 4A8 8 0 0 1 20 12A8 8 0 0 1 12 20V4Z"/>
-                    </svg>
-                </button>
-                <button class="relative w-10 h-10 shrink-0 p-2 text-gray-600 dark:text-gray-400 lg:hidden"
-                        aria-label="Menu"
-                        aria-controls="docs-menu"
-                        :aria-expanded="navIsOpen"
-                        @click.prevent="navIsOpen = !navIsOpen">
-                    <svg x-show="! navIsOpen"
-                         x-transition.opacity
-                         class="absolute inset-0 mt-2 ml-2 w-6 h-6"
-                         viewBox="0 0 24 24"
-                         stroke="currentColor"
-                         stroke-width="2"
-                         fill="none"
-                         stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <line x1="3" y1="12" x2="21" y2="12"></line>
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <line x1="3" y1="18" x2="21" y2="18"></line>
-                    </svg>
-                    <svg x-show="navIsOpen"
-                         x-transition.opacity
-                         x-cloak
-                         class="absolute inset-0 mt-2 ml-2 w-6 h-6"
-                         viewBox="0 0 24 24"
-                         stroke="currentColor"
-                         stroke-width="2"
-                         fill="none"
-                         stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <nav
-                id="docs-menu"
-                x-show="navIsOpen"
-                x-cloak
-                class="absolute inset-x-0 top-full max-h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain origin-top shadow-sm lg:hidden"
-                x-transition:enter="duration-150 ease-out"
-                x-transition:enter-start="opacity-0 -translate-y-8 scale-75"
-                x-transition:enter-end="opacity-100 scale-100"
-                x-transition:leave="duration-100 ease-in"
-                x-transition:leave-start="opacity-100 scale-100"
-                x-transition:leave-end="opacity-0 -translate-y-8 scale-75"
-        >
-            <div class="relative p-8 bg-white docs_sidebar dark:bg-dark-600">
-                {!! $index !!}
-            </div>
-        </nav>
-    </header>
+    <div id="docsScreen">
+        @include('partials.docs-header')
 
-    <div class="relative dark:bg-dark-700" id="docsScreen">
-        <div class="relative lg:flex lg:items-start">
-            <aside class="docs-sidebar-column sticky top-16 hidden h-[calc(100dvh-4rem)] overflow-y-auto bg-gradient-to-b from-gray-100 to-white dark:from-dark-800 dark:to-dark-700 lg:block">
-                <nav id="indexed-nav" class="ml-auto max-w-xs px-8 py-4 xl:px-12">
-                    <div class="docs_sidebar">
-                        {!! $index !!}
+        <main id="main-content" class="guide">
+            <header @class(['guide-header', 'long-title' => preg_match('/\S{16}/u', $title)])>
+                <div class="guide-intro">
+                    <div class="guide-path">
+                        <a href="/"><x-icon name="Introduction"/> Docs</a>
+                        @if ($section)
+                            <x-icon name="chevron"/>
+                            <span>{{ $section }}</span>
+                        @endif
                     </div>
-                </nav>
-            </aside>
-
-            <section class="min-w-0 max-w-screen-lg flex-1">
-                <div class="px-8 sm:px-16 lg:px-24">
-                    <section class="mt-8 md:mt-16">
-                        <section class="docs_main max-w-prose">
-                            @unless ($currentVersion == 'main' || version_compare($currentVersion, DEFAULT_VERSION) >= 0)
-                                <blockquote>
-                                    <div class="mb-10 max-w-2xl mx-auto px-4 py-8 shadow-lg dark:bg-dark-600 lg:flex lg:items-center">
-                                        <div class="w-20 h-20 mb-6 flex items-center justify-center shrink-0 bg-orange-600 lg:mb-0">
-                                            <img src="{{ asset('/img/callouts/exclamation.min.svg') }}"
-                                                 alt="Icon"
-                                                 class="opacity-75"/>
-                                        </div>
-
-                                        <p class="mb-0 lg:ml-4">
-                                            <strong>WARNING</strong>
-                                            You're browsing the documentation for an old version of Mage-OS.
-                                            Consider upgrading your project to
-                                            <a href="{{ route('docs.version', DEFAULT_VERSION) }}">
-                                                Mage-OS {{ DEFAULT_VERSION }}</a>.
-                                        </p>
-                                    </div>
-                                </blockquote>
-                            @endunless
-
-                            @if ($currentVersion == 'master' || version_compare($currentVersion, DEFAULT_VERSION) > 0)
-                                <blockquote>
-                                    <div class="callout">
-                                        <div class="mb-10 max-w-2xl mx-auto px-4 py-8 shadow-lg lg:flex lg:items-center">
-                                            <div class="w-20 h-20 mb-6 flex items-center justify-center shrink-0 bg-orange-600 lg:mb-0">
-                                                <img src="{{ asset('/img/callouts/exclamation.min.svg') }}"
-                                                     alt="Icon"
-                                                     class="opacity-75"/>
-                                            </div>
-
-                                            <p class="mb-0 lg:ml-4">
-                                                <strong>WARNING</strong>
-                                                You're browsing the documentation for an upcoming version of Mage-OS.
-                                                The documentation and features of this release are subject to change.
-                                            </p>
-                                        </div>
-                                    </div>
-                                </blockquote>
-                            @endif
-
-                            <x-accessibility.main-content-wrapper :communityNote="$communityNote">
-                                {!! $content !!}
-                            </x-accessibility.main-content-wrapper>
-                            <x-accessibility.contributors :contributors="$contributors">
-
-                            </x-accessibility.contributors>
-                        </section>
-                    </section>
+                    @if (!empty($heading))
+                        {!! $heading !!}
+                    @else
+                        <h1>{{ $title }}</h1>
+                    @endif
+                    @isset($edit_link)
+                        <div class="guide-actions">
+                            <a href="{{ $edit_link }}" target="_blank" rel="noopener">
+                                <x-icon name="edit"/> Edit this page
+                            </a>
+                            <a href="{{ $currentPath }}.md">
+                                <x-icon name="markdown"/> View Markdown
+                            </a>
+                        </div>
+                    @endisset
                 </div>
-            </section>
-        </div>
+                @include('partials.guide-illustration')
+            </header>
+
+            @if (!empty($toc))
+                <nav class="guide-outline" aria-label="On this page" x-data="{ expanded: false }"
+                     @keydown.escape="expanded = false" @click="if ($event.target.closest('a')) expanded = false">
+                    <div class="outline-title"><x-icon name="list"/> On this page</div>
+                    <button class="outline-toggle" :aria-expanded="expanded" aria-controls="outline-links"
+                            @click="expanded = !expanded">
+                        <x-icon name="list"/> On this page <x-icon name="chevron"/>
+                    </button>
+                    <div id="outline-links">{!! $toc !!}</div>
+                </nav>
+            @endif
+
+            <article class="docs_main">
+                @unless ($currentVersion == 'main' || version_compare($currentVersion, DEFAULT_VERSION) >= 0)
+                    <blockquote>
+                        <p><strong>Older version</strong>
+                            You're browsing the documentation for an old version of Mage-OS.
+                            Consider upgrading your project to
+                            <a href="{{ route('docs.version', DEFAULT_VERSION) }}">Mage-OS {{ DEFAULT_VERSION }}</a>.
+                        </p>
+                    </blockquote>
+                @endunless
+
+                @if ($currentVersion == 'master' || version_compare($currentVersion, DEFAULT_VERSION) > 0)
+                    <blockquote>
+                        <p><strong>Upcoming version</strong>
+                            The documentation and features of this release are subject to change.
+                        </p>
+                    </blockquote>
+                @endif
+
+                {!! $content !!}
+
+                <x-accessibility.contributors :contributors="$contributors"/>
+            </article>
+        </main>
     </div>
 @stop

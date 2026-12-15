@@ -1,53 +1,67 @@
 import ClipboardJS from 'clipboard/dist/clipboard';
 
-// These icons must be inline to avoid rendering bugs.
-const clipboardIcon = `<svg class="fill-current h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"></path><path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"></path></svg>`;
-const clipboardCopiedIcon = `<svg fill="currentColor" class="fill-current text-white h-5 w-5" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>`;
+const copyIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"/>
+</svg>`;
 
-// Copy to Clipboard.
-let codeBlocks = document.querySelectorAll('#main-content pre');
+const samples = [];
+for (const code of document.querySelectorAll('#main-content pre > code:first-child')) {
+    const language = (code.dataset.lang?.split(' ')[0] || code.className.match(/\blanguage-([\w-]+)/)?.[1])?.toLowerCase();
+    if (language && !['text', 'plain', 'plaintext'].includes(language) && !code.querySelector('span')) {
+        samples.push({ code, language });
+    }
 
-codeBlocks.forEach((element, key) => {
-    // Add wrapper to code block.
-    var wrapper = document.createElement('div');
+    const pre = code.parentElement;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block-wrapper';
 
-    ['relative', 'code-block-wrapper'].forEach((value) => {
-        wrapper.classList.add(value);
+    const header = document.createElement('div');
+    header.className = 'code-header';
+    const label = document.createElement('span');
+    label.textContent = language || 'Code';
+    header.append(label);
+
+    const wrap = document.createElement('button');
+    wrap.className = 'wrap-code';
+    wrap.textContent = 'Wrap';
+    wrap.setAttribute('aria-pressed', 'false');
+    wrap.addEventListener('click', () => {
+        wrap.setAttribute('aria-pressed', pre.classList.toggle('wrapped'));
     });
+    header.append(wrap);
 
-    element.parentNode.insertBefore(wrapper, element);
+    const button = document.createElement('button');
+    button.className = 'copyBtn';
+    button.setAttribute('aria-live', 'polite');
+    button.innerHTML = copyIcon + 'Copy';
+    header.append(button);
 
-    wrapper.appendChild(element);
+    pre.before(wrapper);
+    wrapper.append(header, pre);
+}
 
-    // Copy to clipboard button.
-    let copyToClipboardBtn = document.createElement('button');
-
-    copyToClipboardBtn.innerHTML = clipboardIcon;
-    copyToClipboardBtn.id = `clipButton-${key}`;
-
-    ['md:block', 'hidden'].forEach((value) => {
-        copyToClipboardBtn.classList.add(value);
+if (samples.length) {
+    // Keep inline code and server-highlighted samples intact.
+    window.Prism = { manual: true };
+    import('./highlight.js').then(({ highlight }) => {
+        for (const { code, language } of samples) {
+            // Torchlight's plain fallback wraps each line in a div without newline characters.
+            const source = code.classList.contains('torchlight')
+                ? Array.from(code.children, line => line.textContent).join('\n')
+                : code.textContent;
+            const html = highlight(source, language);
+            if (html !== null) code.innerHTML = html;
+        }
     });
+}
 
-    copyToClipboardBtn.setAttribute('aria-label', 'Copy to Clipboard');
-    copyToClipboardBtn.setAttribute('title', 'Copy to Clipboard');
-    copyToClipboardBtn.classList.add('copyBtn');
+const clipboard = new ClipboardJS('.copyBtn', {
+    target: button => button.closest('.code-block-wrapper').querySelector('code'),
+});
 
-    wrapper.appendChild(copyToClipboardBtn);
-
-    let copyToClipboard = new ClipboardJS(`#${copyToClipboardBtn.id}`);
-
-    copyToClipboard.on('success', (element) => {
-        copyToClipboardBtn.innerHTML = clipboardCopiedIcon;
-        element.clearSelection();
-        setTimeout(() => {
-            copyToClipboardBtn.innerHTML = clipboardIcon;
-        }, 1500);
-    });
-
-    // Code Element.
-    let codeElement = element.querySelector('code');
-
-    codeElement.id = `clipText-${key}`;
-    copyToClipboardBtn.dataset.clipboardTarget = `#${codeElement.id}`;
+clipboard.on('success', ({ trigger, clearSelection }) => {
+    clearSelection();
+    trigger.textContent = 'Copied!';
+    setTimeout(() => { trigger.innerHTML = copyIcon + 'Copy'; }, 1500);
 });

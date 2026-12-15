@@ -1,107 +1,68 @@
 @php
-    $links = [
-        [
-            'title' => 'Highlights',
-            'links' => [
-                'Our Vision' => 'https://mage-os.org/about/',
-                'The Docs Team' => '/team',
-                'Mage-OS vs Adobe Commerce vs Magento' => 'https://mage-os.org/why-magento/magento-vs-adobe-vs-mage-os/',
-                'Community' => 'https://mage-os.org/community/',
-                'Get Involved' => 'https://mage-os.org/about/get-involved/',
-                'Conference Calender' => 'https://mage-os.org/community/magento-events/',
-                'Local Mage-OS Communities' => 'https://mage-os.org/community/local-mage-os-communities/'
-            ],
-        ],
-        [
-            'title' => 'Resources',
-            'links' => [
-                'Magento 2 Awesome List' => 'https://github.com/run-as-root/awesome-magento2',
-                'MageTalk: A Magento Podcast' => 'https://magetalk.com/',
-                'Proceed to Checkout Podcast ' => 'https://www.magentoassociation.org/podcast',
-                'Magento StackExchange' => 'https://magento.stackexchange.com/',
-            ],
-        ],
-        [
-             'title' => 'Partners',
-             'links' => [
-                 'run_as_root' => 'https://run-as-root.sh/',
-                 'Yireo' => 'https://www.yireo.com/',
-                 'Hyvä' => 'https://www.hyva.io/',
-                 'Amasty' => 'https://amasty.com/',
-                 'Elgentos' => 'https://elgentos.nl/',
-                 'maxcluster' => 'https://maxcluster.de/',
-                 'Aonach' => 'https://aonach.com/',
-             ]
-         ],
-        [
-            'title' => 'Community',
-            'links' => [
-                'MageChat Slack (Paid)' => 'https://magchat.slack.com/',
-                'Magento Association Slack' => 'https://magentoassociation.slack.com/',
-                '🇩🇪 Magento Community Slack' => 'https://magento-de.slack.com/',
-                'Discord' => 'https://discord.gg/mE6PBDE8GR',
-                'Mage-OS Newsletter' => 'https://mage-os.org/newsletter/',
-            ],
-        ],
+    $docs = '/docs/'.($currentVersion ?? DEFAULT_VERSION);
+    $partners = [
+        'run_as_root' => 'https://run-as-root.sh/',
+        'Yireo' => 'https://www.yireo.com/',
+        'Hyvä' => 'https://www.hyva.io/',
+        'Amasty' => 'https://amasty.com/',
+        'Elgentos' => 'https://elgentos.nl/',
+        'maxcluster' => 'https://maxcluster.de/',
+        'Aonach' => 'https://aonach.com/',
     ];
-
-    $is_docs_page = request()->is('docs/*');
 @endphp
 
-<footer class="relative pt-12 {{ $is_docs_page ? 'dark:bg-dark-700' : '' }}">
-    <div class="max-w-screen-2xl mx-auto w-full {{ $is_docs_page ? 'px-8' : 'px-5' }}">
-        <div>
-            <a href="/" class="inline-flex">
-                <img class="" src="/img/Mage-OSLogomarkOrange.svg" alt="Mage-OS" loading="lazy">
-            </a>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-main">
+            <div class="footer-intro">
+                <a class="brand" href="/">
+                    <img width="46" height="23" src="/img/Mage-OSLogoMark.svg" alt="">
+                    Mage-OS <span>DevDocs</span>
+                </a>
+                <p>Open source documentation for Mage-OS, written by the community.</p>
+                <a class="footer-contribute" href="{{ $docs }}/contributing-to-mage-os">
+                    <x-icon name="edit"/> Contribute to the docs
+                </a>
+            </div>
+            <nav aria-label="Developer guides">
+                <h2>Guides</h2>
+                <a href="{{ $docs }}/overview-of-mage-os">What is Mage-OS?</a>
+                <a href="{{ $docs }}/installation-guide">Installation</a>
+                <a href="{{ $docs }}/getting-started-with-mage-os-development">Development</a>
+                <a href="{{ $docs }}/production-deployment">Deployment</a>
+            </nav>
+            <nav aria-label="Developer resources">
+                <h2>Resources</h2>
+                <a href="{{ $docs }}/versions-and-updates">Versions and updates</a>
+                <a href="{{ $docs }}/rest-apis">REST APIs</a>
+                <a href="/graphql/index.html">GraphQL reference</a>
+                <a href="https://github.com/mage-os/devdocs/issues">Report a docs issue <x-icon name="external"/></a>
+            </nav>
+            <nav aria-label="Mage-OS community">
+                <h2>Community</h2>
+                <a href="/team">Docs team</a>
+                <a href="{{ $docs }}/how-to-get-help-and-support">Get help</a>
+                <a href="https://mage-os.org/discord-channel/">Discord <x-icon name="external"/></a>
+                <a href="https://github.com/mage-os">GitHub <x-icon name="external"/></a>
+            </nav>
+            <a class="back-to-top" href="#top"><x-icon name="up"/> Back to top</a>
         </div>
 
-        <div class="mt-6 grid grid-cols-12 md:gap-x-8 gap-y-12 sm:mt-12">
-            <div class="col-span-12 lg:col-span-4">
-                <p class="max-w-sm text-xs text-gray-700 sm:text-sm {{ $is_docs_page ? 'dark:text-gray-500' : '' }}">Magento Open Source has been a uniquely inspired platform for eCommerce merchants, developers, and agencies worldwide since 2008. Today Mage-OS builds on this well-established product, and leverages its vast Community to be the open source eCommerce operating system of the future.</p>
-                <ul class="mt-6 flex items-center space-x-1 md:space-x-3">
-                    <li>
-                        <a href="https://twitter.com/mage_os" class="p-2 md:p-0">
-                            <img class="{{ $is_docs_page ? 'hidden dark:inline-block' : 'hidden' }} w-6 h-6" src="/img/social/twitter.dark.min.svg" alt="Twitter" width="24" height="20" loading="lazy">
-                            <img class="{{ $is_docs_page ? 'inline-block dark:hidden' : 'inline-block' }} w-6 h-6" src="/img/social/twitter.min.svg" alt="Twitter" width="24" height="20" loading="lazy">
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://github.com/mage-os" class="p-2 md:p-0">
-                            <img class="{{ $is_docs_page ? 'hidden dark:inline-block' : 'hidden' }} w-6 h-6" src="/img/social/github.dark.min.svg" alt="GitHub" width="24" height="24" loading="lazy">
-                            <img class="{{ $is_docs_page ? 'inline-block dark:hidden' : 'inline-block' }} w-6 h-6" src="/img/social/github.min.svg" alt="GitHub" width="24" height="24" loading="lazy">
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://discord.gg/mE6PBDE8GR" class="p-2 md:p-0">
-                            <img class="{{ $is_docs_page ? 'hidden dark:inline-block' : 'hidden' }} w-6 h-6" src="/img/social/discord.dark.min.svg" alt="Discord" width="21" height="24" loading="lazy">
-                            <img class="{{ $is_docs_page ? 'inline-block dark:hidden' : 'inline-block' }} w-6 h-6" src="/img/social/discord.min.svg" alt="Discord" width="21" height="24" loading="lazy">
-                        </a>
-                    </li>
-                </ul>
-            </div>
-            @foreach ($links as $column)
-                <div class="text-xs col-span-6 md:col-span-3 lg:col-span-2">
-                    <span class="uppercase {{ $is_docs_page ? 'dark:text-gray-200' : '' }}">{{ $column['title'] }}</span>
-                    <div class="mt-5">
-                        <ul class="space-y-3.5 md:space-y-3 text-gray-700 {{ $is_docs_page ? 'dark:text-gray-500' : '' }}">
-                            @foreach ($column['links'] as $title => $href)
-                                <li>
-                                    <a href="{{ $href }}" class="transition-colors hover:text-gray-600 py-1.5 md:py-1 {{ $is_docs_page ? 'dark:hover:text-gray-400' : '' }}">{{ $title }}</a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </div>
+        <div class="footer-partners">
+            <h2>Docs partners</h2>
+            @foreach ($partners as $name => $url)
+                <a href="{{ $url }}">{{ $name }}</a>
             @endforeach
         </div>
-        <div class="mt-10 border-t pt-6 pb-16 border-gray-200 {{ $is_docs_page ? 'dark:border-dark-500' : '' }}">
-            <p class="text-xs text-gray-700 {{ $is_docs_page ? 'dark:text-gray-400' : '' }}">
-                © 2022-{{ now()->format('Y') }} Mage-OS Association
-                Magento® is a registered trademark of Adobe Inc. <b>Mage-OS is not affiliated with Adobe or Magento Open Source in any way.</b>
-            </p>
-            <p class="mt-6 text-xs text-gray-700 {{ $is_docs_page ? 'dark:text-gray-400' : '' }}">
-                Documentation framework forked from <a href="https://laravel.com/docs">Laravel</a>. Code highlighting provided by <a href="https://torchlight.dev">Torchlight</a>
+        <div class="footer-credits">
+            <p>© 2022–{{ now()->year }} <a href="https://mage-os.org/">Mage-OS Association</a>.
+                Magento® is a registered trademark of Adobe Inc. Mage-OS is not affiliated with Adobe or Magento Open Source.</p>
+            <p>Based on <a href="https://laravel.com/docs">Laravel Docs</a> · Highlighting by
+                @if (config('torchlight.token'))
+                    <a href="https://torchlight.dev/">Torchlight</a>
+                @else
+                    <a href="https://prismjs.com/">Prism</a>
+                @endif
             </p>
         </div>
     </div>

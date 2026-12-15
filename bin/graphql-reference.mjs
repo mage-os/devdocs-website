@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 
 const [endpoint, version] = process.argv.slice(2);
 if (!endpoint || !/^\d+\.\d+\.\d+$/.test(version)) {
-    throw new Error('Usage: node bin/graphql-reference.mjs https://store.test/graphql 4.1.0');
+    throw new Error('Usage: node bin/graphql-reference.mjs https://store.test/graphql 4.2.0');
 }
 
 const ref = depth => depth ? 'name kind ofType { ' + ref(depth - 1) + ' }' : 'name kind';

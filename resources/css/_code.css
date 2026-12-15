@@ -1,43 +1,103 @@
-code {
-    @apply text-sm leading-relaxed font-mono;
+.docs_main code {
+    font-family: theme('fontFamily.mono');
+    font-size: .88em;
+    letter-spacing: 0;
+    hyphens: none;
 }
 
-:not(pre) > code {
-    @apply bg-gray-100 text-red-600 rounded-md text-sm py-0.5 px-1.5 mx-0.5 break-words hyphens-none whitespace-pre-wrap box-decoration-clone dark:bg-dark-600 dark:text-red-600;
+.docs_main :not(pre) > code {
+    padding: .125em .35em;
+    border-radius: .32rem;
+    color: var(--ink);
+    background-color: color-mix(in srgb, var(--line) 60%, var(--surface));
+    box-decoration-break: clone;
+    white-space: pre-wrap;
 }
 
-.code-block-wrapper .copyBtn {
-    @apply absolute right-2 top-2 outline-none text-gray-200 hover:text-gray-500 opacity-25 hover:opacity-100;
+.docs_main a code { color: inherit; }
+
+.docs_main { --code-header-height: 2.67rem; }
+
+/* Keep deep links in place while the copy and wrap controls load. */
+@media (scripting: enabled) {
+    .docs_main pre:has(> code:first-child):not(.code-block-wrapper > pre) {
+        padding-top: var(--code-header-height);
+    }
 }
 
-pre {
-    @apply relative my-4 overflow-x-auto whitespace-pre break-normal bg-dark-600 rounded-lg;
+.code-block-wrapper, .docs_main pre {
+    background-color: #1b202b;
+    color: #e2e8f4;
+    border-radius: .7rem;
+}
+
+.code-block-wrapper {
+    box-shadow: inset 0 0 0 1px #ffffff12;
+}
+
+.docs_main pre {
+    overflow-x: auto;
+    white-space: pre;
+    overflow-wrap: normal;
     tab-size: 4;
-    box-shadow: 0 1px 1px rgb(0 0 0 / 8%);
+    line-height: 1.65;
+}
 
-    /**
-     * Copy Button
-     */
-    .copyBtn {
-        &:hover,
-        &:focus,
-        &:active {
-            @apply text-white outline-none;
-        }
-    }
+.docs_main pre code {
+    display: block;
+    padding: 1.05rem 1.25rem;
+    min-width: max-content;
+    font-size: .875rem;
+    font-variant-ligatures: none;
+    background-color: transparent !important;
 
-    /**
-     * Torchlight
-     */
-    code.torchlight {
-        @apply block !bg-dark-600 py-4 min-w-max;
+    .line-number { padding-right: 1rem; }
 
-        .line {
-            @apply px-4;
-        }
+    .token:is(.comment, .prolog, .doctype, .cdata) { color: #99a8bf; }
+    .token:is(.punctuation, .operator) { color: #bbc8df; }
+    .token:is(.tag, .keyword, .atrule, .deleted, .important, .delimiter) { color: #ff9776; }
+    .token:is(.property, .variable, .attr-name, .parameter, .selector) { color: #99ccff; }
+    .token:is(.attr-value, .string, .char, .inserted, .url) { color: #abdfac; }
+    .token:is(.number, .boolean, .constant, .symbol) { color: #d3acff; }
+    .token:is(.function, .function-name, .method) { color: #ffce82; }
+    .token:is(.class-name, .builtin, .namespace, .type, .type-name) { color: #70dcda; }
+    .token.tag .token.punctuation { color: #a4afc2; }
+}
 
-        .line-number {
-            @apply pr-4;
-        }
+.docs_main pre.wrapped code {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.code-header, .copyBtn, .wrap-code {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.code-header {
+    min-height: var(--code-header-height);
+    justify-content: space-between;
+    padding: .25rem .7rem .25rem 1.25rem;
+    border-bottom: 1px solid #ffffff19;
+    color: #c6cfdf;
+    background-color: #ffffff06;
+    > span {
+        margin-right: auto;
+        font: 560 .725rem/1.5 theme('fontFamily.sans');
+        text-transform: uppercase;
+        letter-spacing: .065em;
     }
 }
+
+.copyBtn, .wrap-code {
+    font: 500 .8rem/1.5 theme('fontFamily.sans');
+    padding: .45rem .6rem;
+    border-radius: .4rem;
+    &:hover { background-color: #3a4150; color: white; }
+}
+
+.wrap-code { display: none; }
+.code-block-wrapper:has(pre[tabindex], pre.wrapped) .wrap-code { display: flex; }
+.wrap-code[aria-pressed=true] { color: #ffb078; background: #ff8b201a; }

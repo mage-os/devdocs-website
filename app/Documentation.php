@@ -8,7 +8,7 @@ use League\CommonMark\Normalizer\SlugNormalizer;
 use App\Markdown\GithubFlavoredMarkdownConverter;
 use Carbon\CarbonInterval;
 use Illuminate\Contracts\Cache\Repository as Cache;
-use League\CommonMark\Extension\FrontMatter\Output\RenderedContentWithFrontMatter;
+use Symfony\Component\DomCrawler\Crawler;
 
 class Documentation
 {
@@ -40,21 +40,33 @@ class Documentation
     }
 
     /**
-     * Get the documentation index page.
+     * Group the links in documentation.md by heading, in source order.
      *
      * @param  string  $version
-     * @return string|null
+     * @return array<string, array<string, string>> Section => URL => label
      */
-    public function getIndex($version)
+    public function navigation(string $version): array
     {
-        return $this->cache->remember('docs.'.$version.'.index', 5, function () use ($version) {
+        return $this->cache->remember('docs.navigation.'.$version, 5, function () use ($version) {
             $path = base_path('resources/docs/'.$version.'/documentation.md');
 
-            if ($this->files->exists($path)) {
-                return $this->replaceLinks($version, (new GithubFlavoredMarkdownConverter())->convert($this->files->get($path)));
+            if (! $this->files->exists($path)) {
+                return [];
             }
 
-            return null;
+            $html = (new GithubFlavoredMarkdownConverter())->convert($this->files->get($path));
+            $index = new Crawler($this->replaceLinks($version, $html));
+            $sections = [];
+
+            foreach ($index->filterXPath('//li[h2]') as $group) {
+                $section = new Crawler($group);
+                $title = $section->filterXPath('*/h2')->text();
+                foreach ($section->filterXPath('*/ul/li/a') as $link) {
+                    $sections[$title][$link->getAttribute('href')] = $link->textContent;
+                }
+            }
+
+            return $sections;
         });
     }
 
@@ -67,7 +79,7 @@ class Documentation
      */
     public function getEditUrl($version, $page)
     {
-        $baseEditUrl = 'https://github.com/mage-os/devdocs/edit/';
+        $baseEditUrl = 'https://github.com/mage-os/devdocs/edit';
 
         // Assuming page paths correspond with file paths in the repository,
         // and that all files are .md (Markdown) files.
@@ -85,22 +97,16 @@ class Documentation
     public function get($version, $page)
     {
 
-        return $this->cache->remember('docs.'.$version.'.'.$page, 5, function () use ($version, $page) {
+        return $this->cache->remember('docs.guide.'.$version.'.'.$page, 5, function () use ($version, $page) {
             $path = base_path('resources/docs/'.$version.'/'.$page.'.md');
 
             if ($this->files->exists($path)) {
-                $content = $this->files->get($path);
-
-                $content = (new GithubFlavoredMarkdownConverter())->convert($content);
-                $frontendMatter = [];
-                if ($content instanceof RenderedContentWithFrontMatter) {
-                    $frontendMatter = $content->getFrontMatter();
+                $guide = (new GithubFlavoredMarkdownConverter())->convertGuide($this->files->get($path));
+                foreach (['heading', 'toc', 'content'] as $part) {
+                    $guide[$part] = $this->replaceLinks($version, $guide[$part]);
                 }
 
-                return [
-                    'content' => $this->replaceLinks($version, $content),
-                    'frontendMatter' => $frontendMatter,
-                ];
+                return $guide;
             }
 
             return null;
