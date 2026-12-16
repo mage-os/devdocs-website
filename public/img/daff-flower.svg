@@ -1,0 +1,32 @@
+<!-- https://github.com/graycoreio/daffodil/blob/7ca067af6ff5875e51f9cccfa148e3e22a7454a5/libs/branding/src/assets/daff-flower.svg
+MIT License
+
+Copyright (c) 2018 Graycore, LLC
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 208" width="100%">
+	<path d="M199.972 102.081V173.178L138.409 208.729L76.8384 173.17V102.081L138.409 66.5555L199.972 102.081Z" fill="#FFCC67"/>
+	<path d="M161.596 35.5571V106.654L100.033 142.205L38.4624 106.646V35.5571L100.033 0.0314941L161.596 35.5571Z" fill="#FFCC67"/>
+	<path d="M123.162 102.081V173.178L61.5988 208.729L0.0283203 173.17V102.081L61.5988 66.5555L123.162 102.081Z" fill="#FFCC67"/>
+	<path d="M61.6224 66.5555L100.028 88.7182L76.8385 102.1V128.876L38.4326 106.695V79.9374L61.6224 66.5555Z" fill="#FBAC32"/>
+	<path d="M161.622 79.9374V106.695L123.215 128.873V102.1L100.028 88.7182L138.433 66.5555L161.622 79.9374Z" fill="#FBAC32"/>
+	<path d="M100.025 142.266L123.215 128.873V173.219L100.028 186.612L76.8384 173.219V128.876L100.025 142.266Z" fill="#FBAC32"/>
+	<path d="M123.215 102.1V128.878L100.028 142.268L76.8384 128.875V102.1L100.028 88.7197L123.215 102.1Z" fill="#F79426"/>
+</svg>

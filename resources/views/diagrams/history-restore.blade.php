@@ -33,6 +33,7 @@
                 <circle cx="38" cy="15" r="3" fill="var(--dg-edge)"/>
                 <text x="154" y="19" class="caption initial">RESTORED PAGE</text>
                 <text x="154" y="19" class="caption alternate">FRESH LOAD</text>
+                <use href="#dg-hyva" transform="translate(287 15) scale(.34)"/>
                 <path d="M0 30h308" class="line"/>
                 <rect x="14" y="42" width="280" height="32" rx="6" fill="var(--dg-side)"/>
                 <text x="26" y="63" class="left note">Cart subtotal</text>

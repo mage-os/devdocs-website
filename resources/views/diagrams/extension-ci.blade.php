@@ -26,7 +26,8 @@
             </g>
             <g transform="translate({{ $matrix }} 40)">
                 <use href="#dg-slab" transform="translate(0 11) scale(.8)"/>
-                <use href="#dg-box" transform="translate(0 -8) scale(.69)"/>
+                <use href="#dg-mage-os" transform="translate(0 -8) scale(.55)" class="initial"/>
+                <use href="#dg-box" transform="translate(0 -8) scale(.69)" class="alternate"/>
                 <text x="31" y="-4" class="left mono">supported-version</text>
                 <text x="31" y="15" class="left note accent initial">mage-os · 1 version</text>
                 <text x="31" y="15" class="left note accent alternate">ecosystem · 5 versions</text>

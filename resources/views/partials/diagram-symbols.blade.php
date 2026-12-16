@@ -14,6 +14,10 @@
             <path d="M1 1l5 3-5 3" fill="none" stroke="var(--icon)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
         </marker>
 
+        <image id="dg-mage-os" href="/img/Mage-OSLogoMark.svg" x="-40" y="-20" width="80" height="40"/>
+        <image id="dg-daffodil" href="/img/daff-flower.svg" x="-38" y="-40" width="76" height="80"/>
+        <image id="dg-hyva" href="/img/hyva-monogram-trio.svg" x="-32" y="-32" width="64" height="64"/>
+
         <g id="dg-box" stroke-linejoin="round">
             <path d="M0-26 26-13 0 0-26-13Z" fill="#ffb565"/>
             <path d="M-26-13 0 0V28L-26 15Z" fill="url(#dg-orange)"/>

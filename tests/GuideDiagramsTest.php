@@ -56,6 +56,9 @@ final class GuideDiagramsTest extends TestCase
         foreach ($body->filter('use')->extract(['href']) as $reference) {
             self::assertContains(substr($reference, 1), $ids);
         }
+        foreach ($body->filter('image')->extract(['href']) as $asset) {
+            self::assertFileExists(public_path($asset));
+        }
     }
 
     public function test_extension_ci_switch_only_changes_the_complete_workflow(): void

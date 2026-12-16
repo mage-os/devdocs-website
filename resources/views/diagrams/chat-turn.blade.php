@@ -12,8 +12,10 @@
                     @if ($i === 2)
                         <path d="M-23 11a11 11 0 0 1 4-21 18 18 0 0 1 35-1A12 12 0 0 1 21 13h-43Z" fill="url(#dg-face)" stroke="var(--dg-edge)"/>
                         <path d="M0-18Q0-3 13-3 0-3 0 12 0-3-13-3 0-3 0-18" fill="url(#dg-orange)"/>
+                    @elseif ($i === 1)
+                        <use href="#dg-mage-os" transform="scale(.85)"/>
                     @else
-                        <use href="#dg-{{ $i ? 'server' : 'browser' }}" transform="scale(.78)"/>
+                        <use href="#dg-browser" transform="scale(.78)"/>
                     @endif
                     <text y="44">{{ $label }}</text>
                     <path d="M0 58V368" class="line dash"/>

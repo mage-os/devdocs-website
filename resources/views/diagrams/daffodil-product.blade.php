@@ -28,10 +28,8 @@
                 <circle cx="-36" cy="-37" r="2.5" fill="var(--dg-edge)"/>
                 <circle cx="-27" cy="-37" r="2.5" fill="var(--dg-edge)"/>
             </g>
-            <g transform="translate({{ $compact ? '94 227' : '330 95' }})">
-                @include('partials.illustrations.daffodil', ['placement' => $compact ? 'scale(.84)' : 'scale(1)'])
-            </g>
-            <use href="#dg-server" transform="translate({{ $compact ? '94 392' : '584 95' }}) scale({{ $compact ? 1.15 : 1.45 }})"/>
+            <use href="#dg-daffodil" transform="translate({{ $compact ? '94 227' : '330 95' }}) scale({{ $compact ? .85 : 1 }})"/>
+            <use href="#dg-mage-os" transform="translate({{ $compact ? '94 392' : '584 95' }}) scale({{ $compact ? 1 : 1.2 }})"/>
 
             <g transform="translate({{ $compact ? '230 58' : '80 186' }})">
                 <text>Angular</text>

@@ -14,7 +14,7 @@
                     @if ($i)
                         <use href="#dg-file" transform="translate(-94 0) scale(.8)"/>
                     @else
-                        <use href="#dg-box" transform="translate(-94 0) scale(.87)"/>
+                        <use href="#dg-mage-os" transform="translate(-94 0) scale(.7)"/>
                     @endif
                     <text x="27" y="-8" class="mono">{{ $package }}</text>
                     <text x="27" y="21" class="big {{ $i ? 'accent' : '' }}">{{ $i ? '104.0.9' : '4.2.0' }}</text>

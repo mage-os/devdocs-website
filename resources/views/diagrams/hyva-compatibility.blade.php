@@ -29,14 +29,7 @@
             @endforeach
             <rect x="{{ $x - $half }}" y="313" width="{{ $half * 2 }}" height="55" rx="11" class="hot"/>
             <text x="{{ $x }}" y="346" class="accent">Ship a Hyvä view</text>
-            <g transform="translate({{ $outcome }} 342)">
-                <path d="M-50 17-22-21 6 17Z" fill="var(--dg-side)" stroke="var(--dg-edge)"/>
-                <path d="M-25 17 7-30 41 17Z" fill="url(#dg-orange)"/>
-                <path d="M7-30 41 17H16Z" fill="#dc510d"/>
-                <path d="M-6-11 7-30 21-10 9-14 3-9Z" fill="#fff5df"/>
-                <circle cx="34" cy="-19" r="6" fill="#ffb356"/>
-                <path d="M-53 17H53M-38 23h18" class="line"/>
-            </g>
+            <use href="#dg-hyva" x="{{ $outcome }}" y="340"/>
         </svg>
     @endforeach
 </x-diagram>

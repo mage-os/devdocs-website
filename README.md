@@ -52,6 +52,12 @@ in `resources/views/partials/diagram-symbols.blade.php`. Check the example at bo
 Keep the full explanation visible with reduced motion and place any controls outside the SVG.
 For a single switch, pass `toggle` and provide the `initial` and `alternate` slots. For independent switches,
 use the `controls` slot with labelled inputs and one live result, as in `return-period.blade.php`.
+
+When a diagram represents Mage-OS, Daffodil or Hyvä, use `#dg-mage-os`, `#dg-daffodil` or `#dg-hyva`.
+These symbols share the SVGs in `public/img` with the guide headers. The
+[Daffodil icon](https://github.com/graycoreio/daffodil/blob/develop/libs/branding/src/assets/daff-flower.svg)
+and [Hyvä Monogram Trio](https://www.hyva.io/press-kit) use their original colors in both themes.
+
 Run `vendor/bin/phpunit tests/GuideDiagramsTest.php` to check the layouts, shared symbols and text fallback.
 
 ### Syncing Upstream Changes Into Your Fork

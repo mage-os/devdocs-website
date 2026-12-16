@@ -20,11 +20,10 @@
             <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M6 6.5h.01M9 6.5h.01"/>
             @break
         @case('Hyvä')
-            <path d="M3 19 10 5l4 8 3-6 5 12H3Zm5-10 3 1 1-1m-1 10 3-6"/>
+            <image href="/img/hyva-monogram-trio.svg" width="24" height="24"/>
             @break
         @case('Daffodil')
-            <path d="M12 5c2-6 7-2 5 1 6-1 6 6 0 5 2 4-3 7-5 2-2 5-7 2-5-2-6 1-6-6 0-5-2-3 3-7 5-1Zm0 8v9m0 0c0-4 3-6 8-6-1 4-4 6-8 6Zm0 0c0-3-3-5-7-5 1 3 3 5 7 5Z"/>
-            <circle cx="12" cy="8.5" r="2"/>
+            <image href="/img/daff-flower.svg" x="1" y="1" width="22" height="22"/>
             @break
         @case('Luma')
         @case('light')

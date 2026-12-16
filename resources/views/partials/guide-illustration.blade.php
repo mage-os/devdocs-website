@@ -5,7 +5,7 @@
         'Architecture' => 'layers',
         'Development basics' => 'terminal',
         'Frontend development' => 'browser',
-        'Hyvä' => 'mountains',
+        'Hyvä' => 'hyva',
         'Daffodil' => 'daffodil',
         'Luma' => 'storefront',
         'Backend development' => 'database',

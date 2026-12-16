@@ -17,13 +17,7 @@
                     <path d="M0 56v42" class="line dash"/>
                 </g>
                 <g transform="translate(0 48)">
-                    <rect x="-27" y="-22" width="54" height="48" rx="6" fill="var(--dg-shadow)" stroke="var(--dg-edge)"/>
-                    <rect x="-27" y="-26" width="54" height="48" rx="6" fill="url(#dg-face)" stroke="var(--dg-edge)"/>
-                    <rect x="-20" y="-19" width="40" height="34" rx="3" fill="var(--dg-side)" stroke="var(--dg-edge)"/>
-                    <path d="M-20-13v5M-20 4v5" stroke="var(--dg-edge)" stroke-width="5"/>
-                    <circle cy="-2" r="11" fill="url(#dg-orange)"/>
-                    <path d="M0-10v8l-7 4M0-2l7 4" stroke="#fff1d9" stroke-width="2.5"/>
-                    <circle cy="-2" r="3" fill="#fff1d9"/>
+                    <use href="#dg-mage-os"/>
                     <text y="44">Mage-OS</text>
                     <path d="M0 56v70M0 180v114" class="line dash"/>
                 </g>
