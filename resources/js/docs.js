@@ -33,16 +33,17 @@ const horizontalScroll = new ResizeObserver(entries => {
 });
 document.querySelectorAll('.docs_main pre, .table-wrapper').forEach(element => horizontalScroll.observe(element));
 
-// Trace each diagram once, when the reader reaches it.
+// Wait until the reader can see the flow, even if a sliver was visible on page load.
 const diagrams = document.querySelectorAll('.guide-diagram');
 if (diagrams.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const threshold = 0.5;
     const reveal = new IntersectionObserver(entries => {
-        for (const { target, isIntersecting } of entries) {
-            if (!isIntersecting) continue;
+        for (const { target, intersectionRatio } of entries) {
+            if (intersectionRatio < threshold) continue;
             target.classList.add('in-view');
             reveal.unobserve(target);
         }
-    }, { threshold: 0.25 });
+    }, { threshold });
     diagrams.forEach(diagram => reveal.observe(diagram));
 }
 

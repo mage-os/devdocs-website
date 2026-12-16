@@ -6,6 +6,7 @@
         'Development basics' => 'terminal',
         'Frontend development' => 'browser',
         'Hyvä' => 'mountains',
+        'Daffodil' => 'daffodil',
         'Luma' => 'storefront',
         'Backend development' => 'database',
         'APIs' => 'api',

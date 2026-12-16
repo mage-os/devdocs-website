@@ -12,6 +12,21 @@ import 'prismjs/components/prism-ini.js';
 import 'prismjs/components/prism-markdown.js';
 import 'prismjs/components/prism-diff.js';
 
+// Load tagged templates after their languages and before TypeScript clones JavaScript.
+import 'prismjs/components/prism-js-templates.js';
+import 'prismjs/components/prism-typescript.js';
+
+// Reuse Prism's tagged template rules for Angular's inline HTML and CSS properties.
+const templates = Prism.languages.typescript['template-string'];
+const literal = templates.find(rule => rule.inside.interpolation).pattern.source;
+for (const [property, language] of [['template', 'html'], ['styles', 'css']]) {
+    const tagged = templates.find(rule => rule.inside['embedded-code']?.alias === language);
+    templates.unshift({
+        ...tagged,
+        pattern: new RegExp(`(\\b${property}\\s*:\\s*)${literal}`),
+    });
+}
+
 // The built-in option pattern skips hyphenated flags such as --base-url.
 Prism.languages.bash.parameter.pattern = /(^|\s)--?(?:\w+:[+-]?)?[\w.-]+(?=[=\s]|$)/;
 

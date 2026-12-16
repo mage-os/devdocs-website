@@ -10,6 +10,24 @@ test('Mage-OS commands, options and arguments are distinct', () => {
     assert.match(html, /token string/);
 });
 
+test('TypeScript highlights Angular components and GraphQL fragments', () => {
+    const html = highlight(`@Component({
+        template: \`<h2>{{ product.name }}</h2>\`,
+        styles: \`h2 { color: red; }\`,
+    })
+    export class FeaturedProduct {
+        readonly sku = input.required<string>();
+    }`, 'typescript');
+    assert.match(html, /token decorator/);
+    assert.match(html, /keyword">readonly</);
+    assert.match(html, /builtin">string</);
+    assert.match(html, /token tag/);
+    assert.match(html, /property">color</);
+
+    const query = highlight('gql`fragment Options on ConfigurableProduct { sku }`', 'ts');
+    assert.match(query, /keyword">fragment</);
+});
+
 test('highlighting escapes markup and preserves the source of each sample', () => {
     for (const [language, code] of [
         ['xml', '<type name="Vendor\\Example"><plugin name="demo"/></type>'],
@@ -20,6 +38,7 @@ test('highlighting escapes markup and preserves the source of each sample', () =
         ['graphql', 'query GetProducts { products { total_count } }'],
         ['json', '{"label":"A & B"}'],
         ['javascript', 'const result = items.map(i => i.id);'],
+        ['typescript', '@Component({ template: `<a [routerLink]="product.url">{{ product.name }} & more</a>` })'],
         ['sql', 'SELECT * FROM sales_order;'],
         ['less', '@color: #fb6400;'],
     ]) {
